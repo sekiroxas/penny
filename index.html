@@ -1,0 +1,3697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Penny · WealthCoach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  /* ---------- Themes ---------- */
+  :root, [data-theme="classic"] {
+    --cream: #FBF4E6; --paper: #FFFDF8; --card: #FFFFFF;
+    --ink: #17372B; --green: #1F7A57; --leaf: #3FB57F; --mint: #C9EEDA;
+    --gold: #F6B93B; --gold-soft: #FFE3A3; --gold-deep: #D9901A;
+    --coral: #FF7A59; --muted: #6E7A70; --dots: rgba(23,55,43,0.08);
+  }
+  [data-theme="sunset"] {
+    --cream: #FFEBD9; --paper: #FFF7EF; --card: #FFFFFF;
+    --ink: #3D1F2B; --green: #D1495B; --leaf: #F08A4B; --mint: #FFD0BC;
+    --gold: #FFB703; --gold-soft: #FFDDB0; --gold-deep: #E08A00;
+    --coral: #E5446D; --muted: #8A6B6B; --dots: rgba(61,31,43,0.09);
+  }
+  [data-theme="neon"] {
+    --cream: #0F1020; --paper: #181A33; --card: #20234A;
+    --ink: #EAF0FF; --green: #3DE0D0; --leaf: #2BB5A8; --mint: #1B4A5C;
+    --gold: #FFD23F; --gold-soft: #3D3A18; --gold-deep: #E0A800;
+    --coral: #FF5D8F; --muted: #9AA3D0; --dots: rgba(234,240,255,0.06);
+  }
+  /* native pickers (the date calendar) follow the theme so they stay readable */
+  :root { color-scheme: light; }
+  [data-theme="neon"] { color-scheme: dark; }
+  :root { --tile-ink: #FFFFFF; }
+  [data-theme="neon"] { --tile-ink: #10142A; }
+  input[type="date"]::-webkit-calendar-picker-indicator { cursor: pointer; }
+  [data-theme="meadow"] {
+    --cream: #E6F4E4; --paper: #F4FBF2; --card: #FFFFFF;
+    --ink: #123524; --green: #17703F; --leaf: #4CAF6A; --mint: #C4E8C8;
+    --gold: #F2C14E; --gold-soft: #F7E3A6; --gold-deep: #C9921A;
+    --coral: #E4694A; --muted: #55705F; --dots: rgba(18,53,36,0.08);
+  }
+  [data-theme="bubblegum"] {
+    --cream: #FFE6F2; --paper: #FFF6FA; --card: #FFFFFF;
+    --ink: #3A1B4D; --green: #9B5DE5; --leaf: #A66CE8; --mint: #E9D5FF;
+    --gold: #FFC93C; --gold-soft: #FFD1E8; --gold-deep: #E0A100;
+    --coral: #FF5C8A; --muted: #8B6A9B; --dots: rgba(58,27,77,0.08);
+  }
+
+  :root {
+    --display: 'Fraunces', Georgia, serif;
+    --body: 'Nunito', system-ui, sans-serif;
+  }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--cream);
+    background-image: radial-gradient(circle at 1px 1px, var(--dots) 1.2px, transparent 0);
+    background-size: 24px 24px;
+    color: var(--ink);
+    font-family: var(--body);
+    display: flex;
+    justify-content: center;
+    padding: 20px 14px 28px;
+    overflow-x: hidden;
+    transition: background-color 0.4s, color 0.4s;
+  }
+
+  button { font-family: var(--body); color: var(--ink); }
+
+  /* ---------- Floating background coins ---------- */
+  .bg-coin {
+    position: fixed;
+    bottom: -60px;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--gold);
+    border: 2.5px solid var(--ink);
+    opacity: 0.3;
+    pointer-events: none;
+    z-index: 0;
+    animation: drift linear infinite;
+  }
+  .bg-coin::after {
+    content: '$';
+    position: absolute; inset: 0;
+    display: grid; place-items: center;
+    font: 800 0.46em var(--display);
+    color: var(--ink);
+  }
+  @keyframes drift {
+    0%   { transform: translateY(0) rotate(0deg); }
+    100% { transform: translateY(-115vh) rotate(360deg); }
+  }
+
+  .app {
+    width: 100%;
+    max-width: 720px;
+    position: relative;
+    z-index: 1;
+  }
+  body.dash .app { max-width: 1240px; }
+
+  /* ---------- Hero (setup only) ---------- */
+  .hero {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 16px;
+    position: relative;
+  }
+  body.dash .hero { display: none; }
+
+  .mascot-wrap {
+    width: 104px; height: 118px;
+    flex-shrink: 0;
+    cursor: pointer;
+    position: relative;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mascot-wrap:active { transform: scale(0.96); }
+
+  .hero-text h1 {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(1.8rem, 6vw, 2.4rem);
+    line-height: 1;
+    letter-spacing: -0.5px;
+  }
+  .hero-text h1 span { color: var(--green); }
+  .tagline {
+    margin-top: 6px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+  .tools { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    padding: 4px 11px;
+  }
+  .status i {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--leaf);
+    animation: pulse 1.8s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(63,181,127,0.6); }
+    50%      { box-shadow: 0 0 0 6px rgba(63,181,127,0); }
+  }
+  .toolwrap { position: relative; display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    font-size: 0.78rem;
+    font-weight: 800;
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    padding: 4px 12px;
+    box-shadow: 2px 2px 0 var(--ink);
+    cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.12s, background 0.12s;
+  }
+  .pill:hover { background: var(--gold-soft); transform: translate(-1px,-1px); box-shadow: 3px 3px 0 var(--ink); }
+  .pill:active { transform: translate(2px,2px); box-shadow: 0 0 0 var(--ink); }
+
+  /* Penny's speech bubble (hero, then dock) */
+  .quip {
+    position: absolute;
+    left: 92px; top: -6px;
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: 14px 14px 14px 3px;
+    padding: 7px 12px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    box-shadow: 3px 3px 0 var(--ink);
+    opacity: 0;
+    transform: translateY(8px) scale(0.9);
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.25s cubic-bezier(.3,1.6,.5,1);
+    z-index: 5;
+    max-width: 240px;
+  }
+  .quip.show { opacity: 1; transform: none; }
+
+  /* ---------- Wardrobe popover ---------- */
+  .wardrobe {
+    position: absolute;
+    left: 0; top: calc(100% + 8px);
+    z-index: 30;
+    width: min(380px, 90vw);
+    background: var(--paper);
+    border: 3px solid var(--ink);
+    border-radius: 20px;
+    box-shadow: 5px 5px 0 var(--ink);
+    padding: 14px;
+    animation: pop 0.3s cubic-bezier(.3,1.4,.5,1) both;
+  }
+  body.dash .wardrobe { left: auto; right: 0; }
+  .wardrobe[hidden] { display: none; }
+  .wardrobe h4 { font: 800 0.72rem var(--body); text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); margin: 0 0 8px; }
+  .wardrobe .group + .group { margin-top: 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 0.82rem; font-weight: 800;
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    padding: 5px 12px;
+    cursor: pointer;
+    transition: transform 0.12s, background 0.12s;
+  }
+  .chip-btn:hover { transform: translateY(-2px) rotate(-1.5deg); }
+  .chip-btn[aria-pressed="true"] { background: var(--gold); color: #17372B; box-shadow: 2px 2px 0 var(--ink); }
+  .swatch { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--ink); flex-shrink: 0; }
+
+  /* ---------- Mascot ---------- */
+  .mascot { width: 100%; height: 100%; overflow: visible; display: block; }
+  .mascot .body {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: float 3.2s ease-in-out infinite;
+  }
+  .mascot .shadow {
+    transform-box: fill-box; transform-origin: center;
+    animation: shadow 3.2s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-5px); }
+  }
+  @keyframes shadow {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50%      { transform: scale(0.85); opacity: 0.7; }
+  }
+  .mascot .sprout {
+    transform-box: fill-box; transform-origin: 50% 100%;
+    animation: sway 2.6s ease-in-out infinite;
+  }
+  @keyframes sway {
+    0%, 100% { transform: rotate(-6deg); }
+    50%      { transform: rotate(7deg); }
+  }
+  .mascot .eye {
+    transform-box: fill-box; transform-origin: center;
+    animation: blink 4.6s infinite;
+  }
+  .mascot .eye-r { animation-delay: 0.03s; }
+  @keyframes blink {
+    0%, 91%, 100% { transform: scaleY(1); }
+    94%           { transform: scaleY(0.08); }
+  }
+  .mascot .pupil {
+    transform: translate(var(--px, 0px), var(--py, 0px));
+    transition: transform 0.12s ease-out;
+  }
+
+  .mascot .m-smile, .mascot .m-talk, .mascot .m-think, .mascot .m-happy, .mascot .wink-arc, .mascot .sparkles { display: none; }
+  .mascot[data-mood="idle"] .m-smile,
+  .mascot[data-mood="wink"] .m-smile { display: inline; }
+  .mascot[data-mood="talk"] .m-talk  { display: inline; }
+  .mascot[data-mood="think"] .m-think { display: inline; }
+  .mascot[data-mood="happy"] .m-happy { display: inline; }
+  .mascot[data-mood="happy"] .sparkles { display: inline; }
+  .mascot[data-mood="wink"] .eye-r { display: none; }
+  .mascot[data-mood="wink"] .wink-arc { display: inline; }
+
+  .mascot .m-talk {
+    transform-box: fill-box; transform-origin: center;
+    animation: talk 0.26s ease-in-out infinite alternate;
+  }
+  @keyframes talk {
+    from { transform: scaleY(0.45); }
+    to   { transform: scaleY(1.15); }
+  }
+  .mascot[data-mood="happy"] .body { animation: hop 0.55s cubic-bezier(.3,1.5,.5,1) 2; }
+  @keyframes hop {
+    0%, 100% { transform: translateY(0) scale(1, 1); }
+    35%      { transform: translateY(-16px) scale(0.97, 1.05); }
+    70%      { transform: translateY(0) scale(1.05, 0.94); }
+  }
+  .mascot .sparkles path {
+    transform-box: fill-box; transform-origin: center;
+    animation: twinkle 0.7s ease-in-out infinite alternate;
+  }
+  .mascot .sparkles path:nth-child(2) { animation-delay: 0.2s; }
+  .mascot .sparkles path:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes twinkle {
+    from { transform: scale(0.4) rotate(0deg); }
+    to   { transform: scale(1.2) rotate(30deg); }
+  }
+
+  /* outfits */
+  .mascot .outfit { display: none; }
+  .mascot[data-outfit="cap"] .o-cap,
+  .mascot[data-outfit="shades"] .o-shades,
+  .mascot[data-outfit="party"] .o-party,
+  .mascot[data-outfit="phones"] .o-phones,
+  .mascot[data-outfit="crown"] .o-crown { display: inline; }
+  .mascot[data-outfit="cap"] .sprout,
+  .mascot[data-outfit="party"] .sprout,
+  .mascot[data-outfit="crown"] .sprout { display: none; }
+
+  /* ---------- Layout ---------- */
+  .stage { display: block; }
+  .chat-col { width: 100%; }
+
+  /* ---------- Chat card ---------- */
+  .chat {
+    background: var(--paper);
+    border: 3px solid var(--ink);
+    border-radius: 24px;
+    box-shadow: 7px 7px 0 var(--ink);
+    display: flex;
+    flex-direction: column;
+    height: min(620px, 68vh);
+    min-height: 420px;
+    overflow: hidden;
+    transition: background-color 0.4s, border-color 0.4s;
+  }
+  .chat-head { display: none; }
+
+  .messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 22px 16px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .messages::-webkit-scrollbar { width: 6px; }
+  .messages::-webkit-scrollbar-thumb { background: var(--muted); opacity: 0.4; border-radius: 6px; }
+
+  .row { display: flex; align-items: flex-end; gap: 9px; max-width: 92%; animation: pop 0.38s cubic-bezier(.3,1.4,.5,1) both; }
+  .row.ai { align-self: flex-start; }
+  .row.user { align-self: flex-end; flex-direction: row-reverse; margin-top: 6px; }
+  .row.ai.first { margin-top: 8px; }
+  @keyframes pop {
+    0%   { opacity: 0; transform: translateY(14px) scale(0.92); }
+    100% { opacity: 1; transform: none; }
+  }
+
+  .av { width: 36px; height: 41px; flex-shrink: 0; }
+  .av.spacer { visibility: hidden; }
+  .av .mascot .body, .av .mascot .shadow, .av .mascot .sprout { animation: none; }
+
+  .bubble {
+    padding: 10px 14px;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    font-weight: 600;
+    border: 2px solid var(--ink);
+    word-wrap: break-word;
+    overflow-wrap: anywhere;
+    transition: background-color 0.4s, border-color 0.4s;
+  }
+  .row.ai .bubble {
+    background: var(--card);
+    border-radius: 18px 18px 18px 4px;
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  .row.user .bubble {
+    background: var(--mint);
+    border-radius: 18px 18px 4px 18px;
+    box-shadow: -3px 3px 0 var(--ink);
+  }
+  .bubble strong { font-weight: 800; }
+
+  /* typing dots */
+  .dots { display: flex; gap: 5px; padding: 6px 2px; }
+  .dots span {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--gold-deep);
+    border: 2px solid var(--ink);
+    animation: bounce 1s infinite;
+  }
+  .dots span:nth-child(2) { animation-delay: 0.15s; }
+  .dots span:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes bounce {
+    0%, 70%, 100% { transform: translateY(0); }
+    35%           { transform: translateY(-7px); }
+  }
+
+  /* quick replies */
+  .qr { display: flex; flex-wrap: wrap; gap: 9px; padding: 4px 16px 14px; min-height: 8px; }
+  .qr button {
+    font: 800 0.85rem var(--body);
+    color: var(--ink);
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    padding: 7px 15px;
+    box-shadow: 2px 2px 0 var(--ink);
+    cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.12s, background 0.12s;
+    animation: pop 0.4s cubic-bezier(.3,1.5,.5,1) both;
+  }
+  .qr button:hover { background: var(--gold-soft); transform: translate(-1px, -1px) rotate(-1.5deg); box-shadow: 3px 3px 0 var(--ink); }
+  .qr button:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink); }
+
+  /* input */
+  .inputbar {
+    display: flex; gap: 10px; align-items: center;
+    padding: 12px 14px;
+    border-top: 3px solid var(--ink);
+    background: var(--gold-soft);
+    transition: background-color 0.4s;
+  }
+  .inputbar input {
+    flex: 1;
+    min-width: 0;
+    font: 700 0.95rem var(--body);
+    color: var(--ink);
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    padding: 11px 18px;
+    outline: none;
+    transition: box-shadow 0.15s, background-color 0.4s;
+  }
+  .inputbar input:focus { box-shadow: 3px 3px 0 var(--ink); }
+  .inputbar input::placeholder { color: var(--muted); font-weight: 600; }
+  .inputbar input:disabled { opacity: 0.6; }
+  .shake { animation: shake 0.4s; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-7px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(3px); }
+  }
+  .send {
+    width: 44px; height: 44px; flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--gold);
+    border: 2px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+    cursor: pointer;
+    display: grid; place-items: center;
+    transition: transform 0.12s, box-shadow 0.12s;
+  }
+  .send:hover { transform: translate(-1px,-1px) rotate(-8deg); box-shadow: 3px 3px 0 var(--ink); }
+  .send:active { transform: translate(2px,2px); box-shadow: 0 0 0 var(--ink); }
+  .send:disabled { opacity: 0.5; cursor: default; }
+  .send svg { width: 20px; height: 20px; fill: #17372B; }
+
+  /* ---------- Stat cards + progress ---------- */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(108px, 1fr)); gap: 8px; margin: 8px 0 2px; }
+  .stat {
+    background: var(--cream);
+    border: 2px solid var(--ink);
+    border-radius: 14px;
+    padding: 8px 11px;
+  }
+  .stat.fun { background: var(--gold-soft); }
+  .stat.save { background: var(--mint); }
+  .stat .lab { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); }
+  .stat .val { font: 800 1.35rem var(--display); margin-top: 1px; }
+  .bar { height: 14px; background: var(--card); border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; margin-top: 10px; }
+  .bar i {
+    display: block; height: 100%;
+    width: var(--w, 0%);
+    background: repeating-linear-gradient(-45deg, var(--leaf) 0 10px, color-mix(in srgb, var(--leaf), white 18%) 10px 20px);
+    border-right: 2px solid var(--ink);
+    animation: grow 1.1s 0.2s cubic-bezier(.2,.9,.3,1) both;
+    transition: width 0.6s cubic-bezier(.2,.9,.3,1);
+  }
+  .bar.over i { background: repeating-linear-gradient(-45deg, var(--coral) 0 10px, color-mix(in srgb, var(--coral), white 18%) 10px 20px); }
+  @keyframes grow { from { width: 0; } }
+  .bar-cap { display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 800; color: var(--muted); margin-top: 4px; }
+
+  /* ---------- Payday HQ (full screen dashboard) ---------- */
+  .hq[hidden] { display: none; }
+  .hq.enter { animation: hqIn 0.8s cubic-bezier(.3,1.1,.5,1) both; }
+  @keyframes hqIn {
+    from { opacity: 0; transform: translateY(40px) scale(0.97); }
+    to   { opacity: 1; transform: none; }
+  }
+  .hq-top {
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    margin: 6px 4px 22px;
+  }
+  .hq-title h2 { font: 800 clamp(2rem, 5vw, 2.8rem)/1 var(--display); letter-spacing: -1px; }
+  .hq-title p { margin-top: 6px; font-weight: 700; color: var(--muted); }
+  .hq-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 22px; }
+  .card {
+    background: var(--paper);
+    border: 3px solid var(--ink);
+    border-radius: 22px;
+    box-shadow: 6px 6px 0 var(--ink);
+    padding: 18px 20px 20px;
+    transition: background-color 0.4s;
+  }
+  .card > h3, .card .card-h { font: 800 0.74rem var(--body); text-transform: uppercase; letter-spacing: 0.9px; color: var(--muted); margin-bottom: 10px; }
+  .card.cd   { grid-column: span 5; position: relative; }
+  .cheque {
+    position: absolute; top: 16px; right: 18px;
+    width: 118px; padding: 7px 9px 6px;
+    background: var(--mint); border: 2.5px solid var(--ink); border-radius: 8px;
+    box-shadow: 3px 3px 0 var(--ink);
+    transform: rotate(5deg);
+    animation: chequeBob 3.6s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .cheque .cq-top { display: flex; justify-content: space-between; align-items: center; font: 800 0.62rem var(--body); letter-spacing: 1.5px; color: var(--ink); }
+  .cheque .cq-top b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--gold); border: 2px solid var(--ink); font: 800 0.95rem var(--display); letter-spacing: 0; }
+  .cheque .cq-line { height: 2px; background: var(--ink); opacity: 0.35; margin: 7px 0 3px; border-radius: 2px; }
+  .cheque .cq-sig { font: italic 700 0.8rem var(--display); color: var(--ink); text-align: right; }
+  @keyframes chequeBob { 0%, 100% { transform: rotate(5deg) translateY(0); } 50% { transform: rotate(3deg) translateY(-5px); } }
+  @media (prefers-reduced-motion: reduce) { .cheque { animation: none; } }
+  .card.fun  { grid-column: span 4; }
+  .card.plan { grid-column: span 3; }
+  .card.cal  { grid-column: span 7; }
+  .card.log  { grid-column: span 5; }
+
+  .cd-big { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .cd-big #pdDays { font: 800 5rem/1 var(--display); letter-spacing: -3px; color: var(--green); }
+  .cd-big #pdLabel { font-weight: 800; font-size: 1.15rem; }
+  .cd-date { margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 800; font-size: 1rem; }
+  .cd-tick { margin-top: 4px; font-weight: 800; font-size: 0.9rem; color: var(--muted); font-variant-numeric: tabular-nums; min-height: 1.3em; }
+  .link {
+    background: none; border: 0; cursor: pointer;
+    font-weight: 800; font-size: 0.8rem;
+    text-decoration: underline; text-underline-offset: 3px;
+    color: var(--green);
+    padding: 2px 0;
+  }
+  .link:hover { color: var(--coral); }
+  .hq input[type="date"], .hq input[type="number"], .hq input[type="text"] {
+    font: 700 0.9rem var(--body);
+    color: var(--ink);
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    padding: 7px 10px;
+    outline: none;
+    min-width: 0;
+  }
+  .hq input:focus { box-shadow: 2px 2px 0 var(--ink); }
+  .hq input[hidden] { display: none; }
+
+  .fun-top { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .fun-left { font: 800 3rem/1 var(--display); letter-spacing: -1.5px; }
+  .fun-left.neg { color: var(--coral); }
+  .fun-of { font-size: 0.85rem; font-weight: 700; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .fun-of input { width: 84px; }
+  .fun-day { font-size: 0.9rem; font-weight: 700; margin-top: 10px; }
+  .fun-tip { margin-top: 10px; font-size: 0.84rem; font-weight: 700; line-height: 1.4; background: var(--gold-soft); border: 2px solid var(--ink); border-radius: 12px; padding: 8px 10px; }
+  .fun-tip[hidden] { display: none; }
+  .habit-uses { font-size: 0.82rem; font-weight: 800; color: var(--muted); margin-top: 10px; }
+  .habit-tip { margin-top: 12px; background: var(--gold-soft); border: 2px solid var(--ink); border-radius: 12px; padding: 10px 12px; font-weight: 700; line-height: 1.45; max-width: 680px; animation: pop 0.3s cubic-bezier(.3,1.4,.5,1) both; }
+  .habit-tip[hidden] { display: none; }
+  .more-habits summary {
+    display: inline-block; cursor: pointer; list-style: none;
+    font: 800 0.88rem var(--body); color: var(--ink); background: var(--card);
+    border: 2px dashed var(--ink); border-radius: 999px; padding: 6px 14px;
+  }
+  .more-habits summary::-webkit-details-marker { display: none; }
+  .more-habits summary::after { content: ' ▾'; }
+  .more-habits[open] summary::after { content: ' ▴'; }
+  .habit-entry { padding: 8px 0 2px; }
+  .habit-entry + .habit-entry, .more-habits .habit-entry { border-top: 2px dashed var(--ink); margin-top: 8px; padding-top: 10px; }
+  .he-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+  .he-x { flex: none; width: 26px; height: 26px; border: 2px solid var(--ink); border-radius: 8px; background: var(--card); color: var(--ink); font: 800 0.75rem var(--body); cursor: pointer; }
+  .more-habits { margin-top: 10px; }
+  .habit-tip .said { font-size: 0.76rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+  .habit-tip .said-q { font: italic 700 1rem var(--display); margin: 2px 0 8px; padding-left: 10px; border-left: 4px solid var(--gold-deep); }
+  .fun-sub { font-size: 0.82rem; font-weight: 700; color: var(--muted); margin-top: 4px; }
+
+  .plan .stats { grid-template-columns: 1fr; margin-top: 0; }
+  .plan .stat { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .plan .stat .val { margin-top: 0; font-size: 1.2rem; }
+  .plan-tip { margin-top: 10px; font-size: 0.82rem; font-weight: 700; color: var(--muted); line-height: 1.45; }
+
+  /* day planner */
+  .days { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 9px; padding: 8px 2px 12px; }
+  .day {
+    position: relative;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 6px 0 7px;
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: 14px;
+    cursor: pointer;
+    transition: transform 0.15s, background 0.15s, box-shadow 0.15s;
+  }
+  .day:hover { transform: translateY(-3px); }
+  .day .wd { font-size: 0.64rem; font-weight: 800; text-transform: uppercase; color: var(--muted); }
+  .day b { font: 800 1.35rem/1.15 var(--display); }
+  .day small { font-size: 0.7rem; font-weight: 800; color: var(--muted); }
+  .day.past { opacity: 0.5; }
+  .day.today { background: var(--gold-soft); animation: ring 1.8s ease-in-out infinite; }
+  .day.pay { background: var(--gold); }
+  .day.pay small, .day.pay .wd, .day.pay b { color: #17372B; }
+  .day.has::after {
+    content: '';
+    position: absolute; top: 5px; right: 6px;
+    width: 9px; height: 9px; border-radius: 50%;
+    background: var(--coral);
+    border: 2px solid var(--ink);
+  }
+  /* selected day: inverted colors, lifted, with a pointer. Unmissable. */
+  .day.sel {
+    background: var(--ink);
+    border-color: var(--ink);
+    transform: translateY(-5px) scale(1.07);
+    box-shadow: 4px 6px 0 var(--leaf);
+    opacity: 1;
+    animation: none;
+  }
+  .day.sel .wd, .day.sel b, .day.sel small { color: var(--paper); }
+  .day.sel::before {
+    content: '';
+    position: absolute; left: 50%; bottom: -10px;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-top: 7px solid var(--ink);
+    border-bottom: 0;
+  }
+  @keyframes ring {
+    0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--gold-deep), transparent 40%); }
+    50%      { box-shadow: 0 0 0 5px color-mix(in srgb, var(--gold-deep), transparent 100%); }
+  }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.76rem; font-weight: 800; color: var(--muted); margin-top: 2px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 13px; height: 13px; border-radius: 4px; border: 2px solid var(--ink); display: inline-block; }
+  .legend .l-today { background: var(--gold-soft); }
+  .legend .l-pay { background: var(--gold); }
+  .legend .l-sel { background: var(--ink); }
+  .legend .l-has { background: var(--coral); border-radius: 50%; }
+  .cal-hint { font-size: 0.85rem; font-weight: 700; margin-bottom: 4px; }
+
+  /* day log */
+  .log-day { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .log-date { font: 800 1.7rem/1.1 var(--display); letter-spacing: -0.5px; }
+  .log-sub { font-size: 0.85rem; font-weight: 700; color: var(--muted); margin: 2px 0 12px; }
+  .spend-form { display: flex; gap: 8px; flex-wrap: wrap; }
+  .spend-form #spendAmt { width: 118px; }
+  .spend-form #spendNote { flex: 1; min-width: 120px; }
+  .spend-form button {
+    font: 800 0.9rem var(--body);
+    background: var(--gold);
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    padding: 7px 16px;
+    cursor: pointer;
+    color: #17372B;
+    box-shadow: 2px 2px 0 var(--ink);
+    transition: transform 0.12s, box-shadow 0.12s;
+  }
+  .spend-form button:hover { transform: translate(-1px,-1px); box-shadow: 3px 3px 0 var(--ink); }
+  .spend-form button:active { transform: translate(2px,2px); box-shadow: none; }
+  .fix-btn {
+    margin-top: 12px; width: 100%;
+    font: 800 0.9rem var(--body); color: #fff;
+    background: #E5484D; border: 2px solid var(--ink); border-radius: 12px;
+    padding: 9px 12px; cursor: pointer; box-shadow: 3px 3px 0 var(--ink);
+    transition: transform 0.12s, box-shadow 0.12s;
+  }
+  .fix-btn:hover { transform: translate(-1px,-1px); box-shadow: 4px 4px 0 var(--ink); }
+  .fix-btn[hidden], .fixbox[hidden] { display: none; }
+  .fixbox { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .fix-item { background: var(--cream); border: 2px solid var(--ink); border-radius: 12px; padding: 9px 11px; animation: pop 0.3s cubic-bezier(.3,1.4,.5,1) both; }
+  .fix-item h4 { font: 800 0.92rem var(--body); margin-bottom: 2px; }
+  .fix-item p { font-size: 0.84rem; font-weight: 700; color: var(--muted); line-height: 1.4; }
+  .fix-item button {
+    margin-top: 7px; font: 800 0.8rem var(--body);
+    background: var(--gold); border: 2px solid var(--ink); border-radius: 9px;
+    padding: 4px 10px; cursor: pointer; color: #17372B; box-shadow: 2px 2px 0 var(--ink);
+  }
+  /* goals, streak, lessons */
+  .card.goal, .card.lessons { grid-column: span 6; }
+  .streak {
+    margin-top: 10px; display: inline-flex; align-items: center; gap: 6px;
+    font: 800 0.85rem var(--body); background: var(--card); color: var(--ink);
+    border: 2px solid var(--ink); border-radius: 999px; padding: 5px 13px; box-shadow: 2px 2px 0 var(--ink);
+  }
+  .streak.hot { background: var(--gold); color: #17372B; }
+  .goal-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+  .goal-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .goal-name { font: 800 1.35rem var(--display); letter-spacing: -0.3px; }
+  .goal-amt { font: 800 2rem/1 var(--display); letter-spacing: -1px; }
+  .goal-amt small { font: 800 0.9rem var(--body); color: var(--muted); letter-spacing: 0; }
+  .goal-eta { font-weight: 700; color: var(--muted); font-size: 0.88rem; margin-top: 8px; line-height: 1.4; }
+  .goal-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+  .goal-form { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .goal-form input { min-width: 0; }
+  .goal-form .g-name { flex: 1; min-width: 130px; }
+  .goal-form .g-amt { width: 118px; }
+  .mini-btn {
+    font: 800 0.85rem var(--body); background: var(--gold); border: 2px solid var(--ink); border-radius: 10px;
+    padding: 6px 13px; cursor: pointer; color: #17372B; box-shadow: 2px 2px 0 var(--ink);
+    transition: transform 0.12s, box-shadow 0.12s;
+  }
+  .mini-btn:hover { transform: translate(-1px,-1px); box-shadow: 3px 3px 0 var(--ink); }
+  .mini-btn.ghost { background: var(--card); color: var(--ink); }
+  .link-btn { background: none; border: 0; font: 800 0.8rem var(--body); color: var(--muted); text-decoration: underline; cursor: pointer; padding: 4px; }
+  .goal-done { text-align: center; padding: 6px 0 2px; }
+  .goal-done .big { font: 800 1.6rem var(--display); }
+  .lesson-list { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  .lesson-item {
+    display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+    background: var(--cream); color: var(--ink); border: 2px solid var(--ink); border-radius: 12px;
+    padding: 9px 11px; cursor: pointer; font: inherit; transition: transform 0.12s;
+  }
+  .lesson-item:hover { transform: translateX(3px); }
+  .lesson-item .li-ico { display: none; }
+  .ico-tile { flex: none; width: 44px; height: 44px; border-radius: 13px; border: 2px solid var(--ink); display: grid; place-items: center; color: var(--tile-ink); box-shadow: 2px 2px 0 var(--ink); background: linear-gradient(135deg, var(--ta), var(--tb)); }
+  .ico-tile svg { width: 56%; height: 56%; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+  .ic { width: 1.15em; height: 1.15em; vertical-align: -0.2em; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+  .t-a { --ta: var(--green); --tb: var(--leaf); }
+  .t-b { --ta: var(--coral); --tb: var(--gold-deep); }
+  .t-c { --ta: var(--gold); --tb: var(--coral); }
+  .t-d { --ta: var(--leaf); --tb: var(--green); }
+  .t-e { --ta: var(--green); --tb: var(--gold); }
+  .ico-tile.xs { width: 24px; height: 24px; border-radius: 8px; border-width: 1.5px; box-shadow: 1px 1px 0 var(--ink); vertical-align: middle; display: inline-grid; flex: none; }
+  .ico-tile.xs svg { width: 62%; height: 62%; stroke-width: 2.3; }
+  .pill, .chip-btn, .fix-btn, #streakPill { display: inline-flex; align-items: center; gap: 7px; }
+  .fix-item h4 { display: flex; align-items: center; gap: 8px; }
+  .habit-entry .tipline { display: flex; gap: 8px; align-items: flex-start; }
+  .habit-entry .tipline .ico-tile { margin-top: 1px; }
+  .cd-big #pdDays svg { width: 0.9em; height: 0.9em; stroke-width: 1.8; vertical-align: -0.1em; }
+  .day small svg { width: 1.3em; height: 1.3em; vertical-align: -0.25em; }
+  .big .ic, .why .ic { vertical-align: -0.22em; }
+  .ico-tile.sm { width: 34px; height: 34px; border-radius: 10px; box-shadow: 2px 2px 0 var(--ink); }
+  .ico-payfirst { --ta: var(--green); --tb: var(--leaf); }
+  .ico-tfsa { --ta: var(--coral); --tb: var(--gold-deep); }
+  .ico-fhsa { --ta: var(--gold); --tb: var(--coral); }
+  .ico-compound { --ta: var(--leaf); --tb: var(--green); }
+  .ico-etf { --ta: var(--green); --tb: var(--gold); }
+  .modal-top h3 { display: flex; align-items: center; gap: 10px; }
+  .pay-total, .pay-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .pay-total { font-weight: 800; font-size: 0.85rem; color: var(--muted); }
+  .pay-total b { font: 800 1.7rem var(--display); color: var(--ink); }
+  .pay-bar { display: flex; height: 22px; margin: 8px 0 10px; border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; background: var(--card); }
+  .pay-bar i { display: block; height: 100%; transition: width 0.6s cubic-bezier(.3,1.2,.5,1); }
+  .pay-bar .save { background: var(--leaf); border-right: 2px solid var(--ink); }
+  .pay-bar .keep { background: var(--gold); flex: 1; }
+  .pay-row { padding: 6px 0; border-top: 2px dashed var(--dots); font-weight: 800; font-size: 0.9rem; }
+  .pay-row b { font: 800 1.1rem var(--display); }
+  .pay-row .dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--ink); margin-right: 6px; vertical-align: -1px; }
+  .pay-row.save .dot { background: var(--leaf); }
+  .pay-row.keep .dot { background: var(--gold); }
+  .pay-row.save b { color: var(--green); }
+  .lesson-item b { display: block; font-size: 0.95rem; }
+  .lesson-item .li-sub { font-size: 0.8rem; font-weight: 700; color: var(--muted); }
+  .lesson-item .li-state { margin-left: auto; font: 800 0.75rem var(--body); border: 2px solid var(--ink); border-radius: 999px; padding: 2px 10px; background: var(--card); white-space: nowrap; }
+  .lesson-item.done .li-state { background: var(--leaf); color: #10140F; }
+  body.modal-open { overflow: hidden; }
+  .modal { position: fixed; inset: 0; z-index: 200; background: rgba(10, 12, 20, 0.62); display: grid; place-items: center; padding: 16px; }
+  .modal[hidden] { display: none; }
+  .modal-card {
+    width: min(560px, 100%); max-height: calc(100vh - 32px); overflow: auto;
+    background: var(--paper); color: var(--ink); border: 3px solid var(--ink); border-radius: 20px;
+    box-shadow: 6px 6px 0 var(--ink); padding: 20px; animation: pop 0.3s cubic-bezier(.3,1.4,.5,1) both; outline: none;
+  }
+  .modal-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .modal-top h3 { font: 800 1.35rem var(--display); letter-spacing: -0.3px; }
+  .modal-x { font: 800 1rem var(--body); background: var(--card); color: var(--ink); border: 2px solid var(--ink); border-radius: 10px; width: 34px; height: 34px; cursor: pointer; }
+  .dots { display: flex; gap: 5px; margin: 14px 0; }
+  .dots i { flex: 1; height: 8px; border-radius: 99px; background: var(--card); border: 2px solid var(--ink); }
+  .dots i.on { background: var(--leaf); }
+  .slide h4 { font: 800 1.15rem var(--body); margin-bottom: 6px; }
+  .slide p { font-weight: 700; line-height: 1.5; margin-bottom: 8px; }
+  .modal-nav { display: flex; justify-content: space-between; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+  .opts { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .opt {
+    text-align: left; font: 800 0.95rem var(--body); background: var(--cream); color: var(--ink);
+    border: 2px solid var(--ink); border-radius: 12px; padding: 10px 12px; cursor: pointer; transition: transform 0.12s;
+  }
+  .opt:hover:not(:disabled) { transform: translateX(3px); }
+  .opt:disabled { cursor: default; }
+  .opt.right { background: var(--leaf); color: #10140F; }
+  .opt.wrong { background: var(--coral); color: #10140F; }
+  .why { margin-top: 12px; font-weight: 700; line-height: 1.45; background: var(--gold-soft); border: 2px solid var(--ink); border-radius: 12px; padding: 9px 11px; }
+  .calc { background: var(--cream); border: 2px solid var(--ink); border-radius: 12px; padding: 12px; margin: 10px 0; }
+  .calc label { display: flex; justify-content: space-between; font-weight: 800; font-size: 0.88rem; margin-top: 6px; }
+  .calc input[type=range] { width: 100%; accent-color: var(--green); }
+  .calc .res { font: 800 1.7rem var(--display); margin-top: 10px; }
+  .calc .res small { display: block; font: 700 0.82rem var(--body); color: var(--muted); }
+  @media (max-width: 1100px) { .card.goal, .card.lessons { grid-column: span 12; } }
+  .card.habits { grid-column: span 12; }
+  .habit-intro { font-size: 0.88rem; font-weight: 700; color: var(--muted); margin-bottom: 12px; max-width: 680px; }
+  .habit-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .habit-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-start; }
+  .habit-row textarea {
+    flex: 1; min-width: 240px; min-height: 58px; resize: vertical;
+    font: 700 0.9rem var(--body); color: var(--ink);
+    background: var(--cream); border: 2px solid var(--ink); border-radius: 12px; padding: 8px 10px;
+  }
+  .habit-row button {
+    font: 800 0.9rem var(--body); background: var(--gold); border: 2px solid var(--ink);
+    border-radius: 10px; padding: 8px 16px; cursor: pointer; color: #17372B; box-shadow: 2px 2px 0 var(--ink);
+  }
+  .toast {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    background: var(--mint);
+    font-weight: 800; font-size: 0.86rem; line-height: 1.4;
+    animation: pop 0.35s cubic-bezier(.3,1.4,.5,1) both;
+  }
+  .toast.warn { background: var(--gold-soft); }
+  .toast[hidden] { display: none; }
+  .log-total { margin-top: 14px; font-weight: 800; font-size: 0.95rem; }
+  .spends { list-style: none; margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .spends li {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 0.88rem; font-weight: 700;
+    background: var(--cream);
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    padding: 5px 10px;
+    animation: pop 0.3s cubic-bezier(.3,1.4,.5,1) both;
+  }
+  .spends li.fresh { animation: pop 0.3s cubic-bezier(.3,1.4,.5,1) both, flash 1.6s ease-out; }
+  @keyframes flash { 0% { background: var(--gold); } 100% { background: var(--cream); } }
+  .spends li span:first-child { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .spends li button { background: none; border: 0; cursor: pointer; font-weight: 800; font-size: 1.1rem; line-height: 1; opacity: 0.6; }
+  .spends li button:hover { opacity: 1; color: var(--coral); }
+  .empty { font-size: 0.85rem; font-weight: 700; color: var(--muted); }
+
+  .footnote { margin: 26px 4px 0; text-align: center; font-size: 0.76rem; font-weight: 700; color: var(--muted); line-height: 1.6; }
+  .reset { color: var(--muted); }
+
+  /* ---------- Penny dock (bubble + chat popup) ---------- */
+  .dock { position: fixed; right: 18px; bottom: 18px; z-index: 60; }
+  .dock[hidden] { display: none; }
+  .launcher {
+    position: relative;
+    width: 74px; height: 74px;
+    border-radius: 50%;
+    background: var(--gold-soft);
+    border: 3px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--ink);
+    cursor: pointer;
+    display: grid; place-items: center;
+    transition: transform 0.15s, box-shadow 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .launcher:hover { transform: translate(-2px, -2px) rotate(-3deg); box-shadow: 6px 6px 0 var(--ink); }
+  .launcher:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+  .launcher .mascot-wrap { width: 58px; height: 66px; pointer-events: none; cursor: default; margin-top: 2px; }
+  .launcher.has-unread { animation: nudge 1.6s ease-in-out infinite; }
+  @keyframes nudge {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-6px); }
+  }
+  .badge {
+    position: absolute; top: -6px; right: -6px;
+    min-width: 24px; height: 24px; padding: 0 6px;
+    border-radius: 12px;
+    background: var(--coral); color: #fff;
+    border: 2px solid var(--ink);
+    font: 800 0.76rem var(--body);
+    display: grid; place-items: center;
+  }
+  .badge[hidden] { display: none; }
+  .alert-mark {
+    position: absolute; top: -12px; left: -10px;
+    width: 30px; height: 30px; border-radius: 50%;
+    background: #E5484D; color: #fff;
+    border: 2.5px solid var(--ink);
+    font: 800 1.1rem var(--display);
+    display: grid; place-items: center;
+    box-shadow: 2px 2px 0 var(--ink);
+    animation: alertPulse 1.1s ease-in-out infinite;
+  }
+  .alert-mark[hidden] { display: none; }
+  @keyframes alertPulse { 0%, 100% { transform: scale(1) rotate(-6deg); } 50% { transform: scale(1.18) rotate(6deg); } }
+  .launcher.over { border-color: #E5484D; }
+  @media (prefers-reduced-motion: reduce) { .alert-mark { animation: none; } }
+  .dock .quip {
+    left: auto; top: auto;
+    right: 88px; bottom: 14px;
+    border-radius: 14px 14px 3px 14px;
+    transform-origin: bottom right;
+    width: max-content;
+    max-width: min(260px, 60vw);
+  }
+
+  body.dash .chat-col {
+    position: fixed;
+    right: 18px; bottom: 106px;
+    width: min(400px, calc(100vw - 24px));
+    z-index: 55;
+    background: var(--paper);
+    border: 3px solid var(--ink);
+    border-radius: 24px;
+    box-shadow: 7px 7px 0 var(--ink);
+    overflow: hidden;
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transform: translateY(24px) scale(0.9);
+    transform-origin: bottom right;
+    transition: opacity 0.25s, transform 0.3s cubic-bezier(.3,1.3,.5,1), visibility 0s 0.3s;
+  }
+  body.dash .chat-col.open {
+    opacity: 1; visibility: visible; pointer-events: auto;
+    transform: none;
+    transition-delay: 0s;
+  }
+  body.dash .chat { border: 0; box-shadow: none; border-radius: 0; height: min(500px, 58vh); min-height: 320px; }
+  body.dash .chat-col .disclaimer { display: none; }
+  body.dash .chat-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 14px;
+    background: var(--gold);
+    border-bottom: 3px solid var(--ink);
+    color: #17372B;
+  }
+  .chat-head strong { font: 800 1rem var(--display); display: block; }
+  .chat-head span { font-size: 0.74rem; font-weight: 800; opacity: 0.8; }
+  .chat-head button {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--card); border: 2px solid #17372B; color: #17372B;
+    cursor: pointer; font-weight: 800; line-height: 1;
+  }
+  /* shrink-to-corner animation when setup finishes */
+  .chat-col.collapsing { animation: toCorner 0.55s cubic-bezier(.6,0,.8,.4) forwards; transform-origin: 100% 100%; pointer-events: none; }
+  @keyframes toCorner { to { transform: translate(30%, 40%) scale(0.12); opacity: 0; } }
+
+  /* ---------- Confetti ---------- */
+  .confetti {
+    position: fixed;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--gold);
+    border: 2px solid var(--ink);
+    pointer-events: none;
+    z-index: 70;
+    animation: burst 1.5s cubic-bezier(.2,.7,.4,1) forwards;
+  }
+  .confetti.leaf { border-radius: 2px 10px 2px 10px; background: var(--leaf); }
+  @keyframes burst {
+    0%   { transform: translate(0, 0) scale(0.4) rotate(0deg); opacity: 1; }
+    30%  { transform: translate(var(--dx), var(--dy)) scale(1) rotate(180deg); opacity: 1; }
+    100% { transform: translate(calc(var(--dx) * 1.35), 340px) scale(0.9) rotate(560deg); opacity: 0; }
+  }
+
+  .disclaimer {
+    margin-top: 16px;
+    text-align: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  @media (max-width: 1100px) {
+    .card.cd { grid-column: span 6; }
+    .card.fun { grid-column: span 6; }
+    .card.plan, .card.cal, .card.log { grid-column: span 12; }
+  }
+  @media (max-width: 700px) {
+    .card.cd, .card.fun { grid-column: span 12; }
+    .hq-grid { gap: 18px; }
+    .cd-big #pdDays { font-size: 4rem; }
+  }
+  @media (max-width: 480px) {
+    .hero { gap: 10px; }
+    .hero .mascot-wrap { width: 84px; height: 95px; }
+    .hero .quip { left: 70px; }
+    .chat { box-shadow: 5px 5px 0 var(--ink); height: 72vh; }
+    .card { box-shadow: 4px 4px 0 var(--ink); }
+    body.dash .chat-col { right: 12px; bottom: 100px; width: calc(100vw - 24px); }
+    .dock { right: 12px; bottom: 12px; }
+  }
+
+
+  /* ---------- Soft skin: chat + Payday HQ ---------- */
+  :root {
+    --display: 'Plus Jakarta Sans', system-ui, sans-serif; --body: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --pc1: color-mix(in srgb, var(--green) 62%, #000); --pc2: color-mix(in srgb, var(--green) 86%, #000); --pc-ink: #FFFFFF;
+    --soft: color-mix(in srgb, var(--ink) 7%, var(--card));
+    --edge: color-mix(in srgb, var(--ink) 16%, transparent);
+    --shadow: 0 6px 24px color-mix(in srgb, var(--ink) 10%, transparent);
+    --shadow-lg: 0 14px 40px color-mix(in srgb, var(--ink) 20%, transparent);
+  }
+  [data-theme="neon"] { --pc1: #3DE0D0; --pc2: #2BB5A8; --pc-ink: #0F1020; }
+  body { background-image: none; background-color: color-mix(in srgb, var(--green) 7%, var(--cream)); }
+  .bg-coin { border-color: color-mix(in srgb, var(--ink) 55%, transparent); opacity: 0.4; }
+  body.dash .app { max-width: 1120px; }
+
+  /* shared pieces */
+  .bar { border: 0; height: 12px; background: color-mix(in srgb, var(--ink) 12%, transparent); }
+  .bar i { border-right: 0; }
+  .bar-cap { gap: 18px; font-weight: 700; }
+  .bubble .bar, .bubble .bar-cap { min-width: 240px; }
+  .stat { border: 0; background: var(--soft); }
+  .stat.fun { background: var(--gold-soft); }
+  .stat.save { background: var(--mint); }
+  .pill { border: 0; box-shadow: var(--shadow); min-height: 40px; padding: 4px 16px; font-weight: 700; }
+  .pill:hover { transform: none; box-shadow: var(--shadow); background: var(--soft); }
+  .status { border: 0; box-shadow: var(--shadow); background: var(--card); }
+  .quip { border: 0; box-shadow: var(--shadow-lg); background: var(--card); }
+  .wardrobe { background: var(--card); border: 0; border-radius: 20px; box-shadow: var(--shadow-lg); }
+  .chip-btn { border: 0; background: var(--soft); box-shadow: none; font-weight: 700; }
+  .chip-btn:hover { transform: none; filter: brightness(0.97); }
+  .chip-btn[aria-pressed="true"] { background: var(--green); color: var(--pc-ink); box-shadow: none; }
+  .swatch { border: 0; }
+  /* theme chips carry data-theme, so they preview their own palette */
+  .chip-btn[data-theme] { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--edge); }
+  .chip-btn[data-theme][aria-pressed="true"] { background: var(--green); color: var(--pc-ink); box-shadow: none; }
+  .mini-btn, .fix-item button, .spend-form button, .habit-row button { background: var(--green); color: var(--pc-ink); border: 0; box-shadow: none; border-radius: 12px; min-height: 40px; padding: 6px 16px; font-weight: 700; }
+  .mini-btn:hover, .fix-item button:hover, .spend-form button:hover, .habit-row button:hover { transform: none; box-shadow: none; filter: brightness(1.1); }
+  .mini-btn.ghost { background: var(--soft); color: var(--ink); }
+  .toast, .fun-tip, .habit-tip, .why { border: 0; }
+  .ico-tile { border: 0; box-shadow: none; border-radius: 50%; }
+  .ico-tile.sm, .ico-tile.xs { box-shadow: none; }
+  .launcher { border: 0; background: var(--card); box-shadow: var(--shadow-lg); }
+  .launcher:hover { transform: scale(1.05); box-shadow: var(--shadow-lg); }
+  .launcher:active { transform: scale(0.97); box-shadow: var(--shadow-lg); }
+  .launcher.over { box-shadow: 0 0 0 3px #E5484D, var(--shadow-lg); }
+  .badge { border: 0; }
+  .alert-mark { border: 0; box-shadow: none; }
+  .modal-card { background: var(--card); border: 0; border-radius: 24px; box-shadow: var(--shadow-lg); }
+  .modal-x { border: 0; background: var(--soft); }
+  .dots i { border: 0; background: var(--soft); }
+  .dots i.on { background: var(--green); }
+  .opt { background: var(--soft); border: 0; font-weight: 700; }
+  .opt:hover:not(:disabled) { transform: none; filter: brightness(0.97); }
+  .calc { background: var(--soft); border: 0; }
+  input[type="date"], input[type="number"], input[type="text"], textarea { font-family: var(--body); }
+
+  /* chat */
+  .chat { background: var(--card); border: 0; border-radius: 24px; box-shadow: var(--shadow-lg); }
+  .bubble { border: 0; font-weight: 600; }
+  .row.ai .bubble { background: var(--soft); border-radius: 18px 18px 18px 6px; box-shadow: none; }
+  .row.user .bubble { background: var(--green); color: var(--pc-ink); border-radius: 18px 18px 6px 18px; box-shadow: none; }
+  .dots span { border: 0; background: var(--muted); }
+  .qr button { font-weight: 700; background: var(--soft); border: 0; box-shadow: none; min-height: 40px; }
+  .qr button:hover { background: color-mix(in srgb, var(--green) 16%, var(--soft)); transform: none; box-shadow: none; }
+  .qr button:active { transform: scale(0.97); box-shadow: none; }
+  .inputbar { border-top: 1px solid var(--edge); background: var(--card); }
+  .inputbar input { background: var(--soft); border: 2px solid transparent; font-weight: 600; }
+  .inputbar input:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 35%, transparent); border-color: var(--green); }
+  .send { background: var(--green); border: 0; box-shadow: none; }
+  .send:hover { transform: scale(1.06); box-shadow: none; }
+  .send:active { transform: scale(0.96); box-shadow: none; }
+  .send svg { fill: var(--pc-ink); }
+  body.dash .chat-col { background: var(--card); border: 0; border-radius: 24px; box-shadow: var(--shadow-lg); }
+  body.dash .chat-head { background: linear-gradient(135deg, var(--pc1), var(--pc2)); color: var(--pc-ink); border-bottom: 0; padding: 12px 16px; }
+  .chat-head button { background: color-mix(in srgb, var(--pc-ink) 20%, transparent); border: 0; color: var(--pc-ink); }
+
+  /* Payday HQ */
+  .hq { font-family: var(--body); }
+  .hq button { font-family: var(--body); }
+  .hq-top { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin: 4px 0 22px; }
+  .hq-title h2 { font: 800 clamp(1.8rem, 4vw, 2.4rem)/1.05 var(--display); letter-spacing: -0.8px; }
+  .hq-title p { margin-top: 4px; font-weight: 600; font-size: 0.95rem; }
+  .hq-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .hq .streak { margin: 0; border: 0; box-shadow: var(--shadow); font-weight: 700; font-size: 0.85rem; min-height: 40px; padding: 4px 14px 4px 6px; }
+  .hq-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+  .hq-col { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+  .hq-grid { align-items: stretch; }
+  .hq-col > .card:last-child { flex: 1; }
+  .hq-grid > .card.lessons, .hq-grid > .card.habits { grid-column: 1 / -1; }
+  .hq .card { background: var(--card); border: 0; border-radius: 22px; box-shadow: var(--shadow); padding: 22px 24px 24px; }
+  .hq .card > h3 { font: 700 1.1rem var(--display); text-transform: none; letter-spacing: -0.2px; color: var(--ink); margin-bottom: 14px; }
+
+  /* fun money hero, with the payday countdown inside */
+  .hq .card.fun { background: linear-gradient(135deg, var(--pc1), var(--pc2)); color: var(--pc-ink); }
+  .hq .card.fun > h3, .hq .card.fun .fun-of, .hq .card.fun .fun-sub, .hq .card.fun .fun-day { color: var(--pc-ink); }
+  .hq .card.fun > h3 { opacity: 0.92; }
+  .hq .card.fun .fun-of, .hq .card.fun .fun-sub { opacity: 0.92; }
+  .hq .card.fun .fun-left { font-size: 3.2rem; }
+  .hq .card.fun .link { color: var(--pc-ink); }
+  .hq .card.fun .fun-left.neg { color: #FFD3C4; }
+  [data-theme="neon"] .hq .card.fun .fun-left.neg { color: #7A1038; }
+  .hq .card.fun .bar { background: rgba(255,255,255,0.3); }
+  [data-theme="neon"] .hq .card.fun .bar { background: rgba(15,16,32,0.25); }
+  .hq .card.fun .bar i { background: var(--pc-ink); }
+  .hq .card.fun .bar.over i { background: repeating-linear-gradient(-45deg, #FFB9A3 0 10px, var(--pc-ink) 10px 20px); }
+  .hq .card.fun input { color: var(--ink); }
+  .hq .fix-btn { border: 0; box-shadow: none; border-radius: 14px; min-height: 44px; }
+  .hq .fix-item { border: 0; background: var(--soft); color: var(--ink); }
+  .cd-strip { margin-top: 20px; padding-top: 16px; border-top: 1px solid color-mix(in srgb, var(--pc-ink) 28%, transparent); }
+  .hq .cd-big { gap: 8px; align-items: baseline; }
+  .hq .cd-big #pdDays { font: 800 2rem/1 var(--display); letter-spacing: -1px; color: var(--pc-ink); }
+  .hq .cd-big #pdDays svg { width: 1em; height: 1em; }
+  .hq .cd-big #pdLabel { font-size: 1rem; font-weight: 700; }
+  .hq .cd-date { margin-top: 4px; font-size: 0.9rem; font-weight: 600; }
+  .cd-strip .cd-tick { display: none; }
+  .cd-strip .bar { margin-top: 10px; }
+  .cd-strip .bar-cap { color: var(--pc-ink); opacity: 0.92; margin-top: 6px; }
+
+  /* day strip + logging in one card */
+  .cal-hint { font-size: 0.88rem; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+  .days { grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 8px; padding: 8px 2px 8px; }
+  .hq .day { border: 0; background: var(--soft); border-radius: 14px; padding: 7px 0 8px; }
+  .hq .day small { display: none; }
+  .hq .day.pay small { display: block; }
+  .hq .day.today { background: var(--gold-soft); }
+  .hq .day.pay { background: var(--gold); }
+  .hq .day.has::after { border: 2px solid var(--card); }
+  .hq .day.sel { background: var(--green); box-shadow: 0 8px 16px color-mix(in srgb, var(--green) 35%, transparent); transform: translateY(-3px); }
+  .hq .day.sel .wd, .hq .day.sel b, .hq .day.sel small { color: var(--pc-ink); }
+  .hq .day.sel::before { display: none; }
+  .log-block { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--edge); }
+  .log-date { font-size: 1.3rem; }
+  .hq .spends li { background: var(--soft); border: 0; }
+  .hq input[type="date"], .hq input[type="number"], .hq input[type="text"], .hq textarea { background: var(--soft); border: 2px solid transparent; border-radius: 12px; min-height: 44px; font-weight: 600; }
+  .hq input:focus, .hq textarea:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 40%, transparent); border-color: var(--green); }
+
+  /* chart */
+  .chart-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .chart-big { font: 800 2rem/1.1 var(--display); letter-spacing: -0.5px; }
+  .chart-pill { font: 700 0.8rem var(--body); border-radius: 999px; padding: 4px 11px; background: var(--gold-soft); color: var(--ink); }
+  .chart-pill.over { background: color-mix(in srgb, var(--coral) 28%, var(--card)); }
+  .chart-svg svg { display: block; width: 100%; height: auto; }
+  .ch-grid { stroke: var(--edge); stroke-width: 1; }
+  .ch-txt { font: 600 8.5px var(--body); fill: var(--muted); }
+  .ch-pace { stroke: var(--muted); stroke-width: 1.5; opacity: 0.55; fill: none; }
+  .ch-line { stroke: var(--green); stroke-width: 3.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .ch-line.over { stroke: var(--coral); }
+  .ch-proj { stroke: var(--green); stroke-width: 3; stroke-dasharray: 2 7; stroke-linecap: round; fill: none; }
+  .ch-area { fill: var(--green); opacity: 0.16; }
+  .ch-dot { fill: var(--card); stroke: var(--green); stroke-width: 3.5; }
+  .chart-cap { margin-top: 8px; font-size: 0.85rem; font-weight: 600; color: var(--muted); line-height: 1.45; }
+
+  /* plan, goal, lessons, habits */
+  .hq .pay-bar { border: 0; height: 16px; background: var(--soft); }
+  .hq .pay-bar .save { border-right: 0; }
+  .hq .pay-row .dot { border: 0; }
+  .hq .pay-row { border-top: 1px solid var(--edge); }
+  .pay-bar .spent { background: var(--coral); }
+  .pay-row.spent .dot { background: var(--coral); }
+  .pay-row b.neg { color: var(--coral); }
+  .plan-goal { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--edge); }
+  .plan-goal .pg-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-weight: 700; font-size: 0.9rem; }
+  .plan-goal .pg-top small { font-weight: 600; color: var(--muted); }
+  .plan-goal .bar { margin-top: 8px; }
+  .plan-actions { margin-top: 8px; }
+  .plan-msg { margin-top: 8px; font-size: 0.85rem; font-weight: 700; color: var(--green); }
+  .plan-edit label { display: block; font-weight: 700; font-size: 0.85rem; color: var(--muted); margin: 10px 0 4px; }
+  .plan-edit input { width: 100%; }
+  .hq .lesson-item { background: transparent; border: 0; border-radius: 14px; padding: 8px 6px; min-height: 58px; }
+  .hq .lesson-item:hover { background: var(--soft); transform: none; }
+  .hq .lesson-item .li-state { border: 0; background: var(--soft); font-weight: 700; }
+  .hq .lesson-item.done .li-state { background: var(--mint); color: var(--ink); }
+  .hq .card.lessons .lesson-list { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 28px; }
+  .hq .card.habits { padding: 0; }
+  .hq .card.habits > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 64px; padding: 0 24px; font: 700 1.1rem var(--display); }
+  .hq .card.habits > summary::-webkit-details-marker { display: none; }
+  .hq .card.habits > summary small { font: 600 0.8rem var(--body); color: var(--muted); margin-right: auto; margin-left: 4px; }
+  .hq .card.habits > summary::after { content: ''; width: 9px; height: 9px; border-right: 2.5px solid var(--muted); border-bottom: 2.5px solid var(--muted); transform: rotate(45deg); transition: transform 0.2s; margin-bottom: 3px; }
+  .hq .card.habits[open] > summary::after { transform: rotate(-135deg); margin-bottom: -3px; }
+  .hq .habits-body { padding: 0 24px 24px; }
+  .hq .more-habits summary { border: 2px dashed var(--edge); }
+
+  @media (max-width: 900px) {
+    .hq-grid { grid-template-columns: 1fr; gap: 18px; }
+    .hq-col { gap: 18px; }
+    .hq .card.lessons .lesson-list { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 700px) {
+    .hq .card { padding: 18px 18px 20px; }
+    .hq-top { margin-bottom: 16px; }
+    .hq .card.habits { padding: 0; }
+    .hq .card.habits > summary { padding: 0 18px; }
+    .hq .habits-body { padding: 0 18px 20px; }
+    .hq .card.fun .fun-left { font-size: 2.8rem; }
+  }
+
+    /* ---------- Debt payoff ---------- */
+  .pay-bar .debt { background: color-mix(in srgb, var(--ink) 55%, var(--card)); }
+  .pay-row.debt .dot { background: color-mix(in srgb, var(--ink) 55%, var(--card)); }
+  .debt-total { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-weight: 700; font-size: 0.9rem; color: var(--muted); }
+  .debt-total b { font: 800 1.3rem var(--display); color: var(--ink); }
+  .debt-item { padding: 14px 0; border-top: 1px solid var(--edge); }
+  .debt-item:first-of-type { border-top: 0; padding-top: 6px; }
+  .debt-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .debt-name { flex: 1; min-width: 0; font-weight: 800; line-height: 1.2; }
+  .debt-name small { display: block; font-weight: 600; color: var(--muted); font-size: 0.78rem; margin-top: 2px; }
+  .debt-head > b { font: 800 1.15rem var(--display); }
+  .debt-item .goal-form { margin-top: 10px; }
+  .debt-item .goal-form .g-amt { width: 100px; }
+  .debt-links { display: flex; gap: 12px; margin-top: 8px; }
+  .debt-form { display: grid; gap: 6px; }
+  .debt-form label { font-weight: 800; font-size: 0.82rem; margin-top: 6px; }
+  .debt-form input { min-width: 0; width: 100%; }
+  .debt-types { display: flex; gap: 8px; flex-wrap: wrap; }
+  .debt-tip { margin-top: 12px; font-weight: 600; font-size: 0.86rem; color: var(--muted); line-height: 1.4; }
+  .debt-paid .debt-name { opacity: 0.75; }
+
+/* ---------- Mobile polish ---------- */
+  html { -webkit-text-size-adjust: 100%; }
+  button, .launcher, summary, input[type="date"] { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  @supports (height: 100dvh) {
+    body { min-height: 100dvh; }
+    .modal-card { max-height: calc(100dvh - 32px); }
+    body.dash .chat { height: min(500px, 58dvh); }
+  }
+  @media (max-width: 700px), (pointer: coarse) {
+    /* 16px inputs stop iOS from zooming the page on focus */
+    input, textarea, select { font-size: 16px !important; min-height: 44px; }
+    button, .chip-btn, summary { min-height: 40px; }
+    #wardrobeBtn, #soundBtn, #goalQuick, #goalReset, #pdEdit, #funEdit, .modal-x { min-height: 40px; min-width: 40px; }
+    #pdEdit, #funEdit, #goalReset { display: inline-flex; align-items: center; justify-content: center; padding-inline: 10px; }
+    .chat-head button { width: 40px; height: 40px; }
+    .chip-btn { padding-block: 9px; }
+    .he-x { min-width: 40px; }
+  }
+  @media (max-width: 700px) {
+    body { padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); padding-top: calc(20px + env(safe-area-inset-top)); padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
+    .dock { right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); }
+    body.dash .chat-col { right: max(12px, env(safe-area-inset-right)); left: max(12px, env(safe-area-inset-left)); width: auto; bottom: calc(100px + env(safe-area-inset-bottom)); }
+    body.dash .chat { height: min(70vh, 520px); min-height: 280px; }
+    .modal { padding: 10px; }
+    .modal-card { padding: 16px; }
+    .hq-grid { gap: 16px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    .bg-coin { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+  <header class="hero" id="hero">
+    <div class="mascot-wrap" id="mascotWrap" title="Say hi to Penny"></div>
+    <div class="hero-text">
+      <h1>Hi, I'm <span>Penny</span></h1>
+      <p class="tagline">Your money buddy. Spend some, save some, enjoy both.</p>
+      <div class="tools">
+        <div class="status"><i></i><span id="status">online and counting coins</span></div>
+        <div class="toolwrap" id="toolwrap">
+          <button class="pill" id="wardrobeBtn" aria-expanded="false"></button>
+          <button class="pill" id="soundBtn" aria-pressed="true"></button>
+          <div class="wardrobe" id="wardrobe" hidden></div>
+        </div>
+      </div>
+    </div>
+    <div class="quip" id="quip"></div>
+  </header>
+
+  <div class="stage" id="stage">
+    <main class="chat-col" id="chatCol">
+      <div class="chat-head" id="chatHead">
+        <div><strong>Chat with Penny</strong><span id="chatStatus">online and counting coins</span></div>
+        <button id="chatClose" aria-label="Close chat">✕</button>
+      </div>
+      <div class="chat">
+        <div class="messages" id="messages" aria-live="polite"></div>
+        <div class="qr" id="qr"></div>
+        <div class="inputbar" id="inputbar">
+          <input type="text" id="userInput" placeholder="Type here..." autocomplete="off" enterkeyhint="send" />
+          <button class="send" id="sendBtn" aria-label="Send">
+            <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+          </button>
+        </div>
+      </div>
+      <p class="disclaimer">Penny shares general money education, not personalized financial advice. For big decisions, chat with a licensed advisor.</p>
+    </main>
+
+    <section class="hq" id="panel" hidden>
+      <div class="hq-top">
+        <div class="hq-title">
+          <h2>Payday HQ</h2>
+          <p id="hqSub"></p>
+        </div>
+        <div class="hq-right">
+          <p class="streak" id="streakPill"></p>
+          <div id="toolSlot"></div>
+        </div>
+      </div>
+
+      <div class="hq-grid">
+        <div class="hq-col a">
+        <article class="card fun" id="cardFun">
+          <h3>Fun money</h3>
+          <div class="fun-top">
+            <span class="fun-left" id="funLeft"></span>
+            <span class="fun-of">left of <span id="funBudget"></span>
+              <button class="link" id="funEdit">edit</button>
+              <input type="number" id="funInput" min="0" inputmode="decimal" hidden />
+            </span>
+          </div>
+          <div class="bar" id="funBarWrap"><i id="funBar"></i></div>
+          
+          <p class="fun-day" id="funDay"></p>
+          <p class="fun-sub" id="funSpent"></p>
+          <p class="fun-tip" id="funTip" hidden></p>
+          <button class="fix-btn" id="fixBtn" type="button" hidden></button>
+          <div class="fixbox" id="fixBox" hidden></div>
+        
+          <div class="cd-strip" id="cardCd"><div class="cd-big"><span id="pdDays">0</span><span id="pdLabel">days to payday</span></div>
+          <div class="cd-date">
+            <span id="pdDate"></span>
+            <button class="link" id="pdEdit">change</button>
+            <input type="date" id="pdInput" hidden />
+          </div>
+          <div class="cd-tick" id="pdTick"></div>
+          <div class="bar"><i id="pdBar"></i></div>
+          <div class="bar-cap"><span>This pay period</span><span id="pdPct"></span></div>
+        </div>
+        </article>
+        <article class="card daylog" id="cardCal">
+          <h3>Log spending</h3>
+          <p class="cal-hint">Tap a day, then add what you spent. A dot marks a day with spending.</p>
+          <div class="days" id="days"></div>
+          <div class="log-block"><div class="log-day">
+            <span class="log-date" id="logDate"></span>
+            <button class="link" id="logToday">jump to today</button>
+          </div>
+          <p class="log-sub" id="logSub"></p>
+          <div class="spend-form" id="spendForm">
+            <input type="text" id="spendAmt" placeholder="$ amount" inputmode="decimal" autocomplete="off" aria-label="Amount spent" />
+            <input type="text" id="spendNote" placeholder="what was it?" maxlength="30" aria-label="What you bought" />
+            <button type="button" id="spendBtn">Log it</button>
+          </div>
+          <p class="toast" id="logToast" role="status" hidden></p>
+          <div class="log-total" id="logTotal"></div>
+          <ul class="spends" id="spends"></ul>
+        </div>
+        </article>
+        </div>
+        <div class="hq-col b">
+        <article class="card chart" id="cardChart">
+          <h3>Fun money this pay period</h3>
+          <div class="chart-top"><span class="chart-big" id="chartBig"></span><span class="chart-pill" id="chartPill"></span></div>
+          <div class="chart-svg" id="chartSvg"></div>
+          <p class="chart-cap" id="chartCap"></p>
+        </article>
+        <article class="card plan" id="cardPlan">
+          <h3>Your plan</h3>
+          <div id="planBody"></div>
+        </article>
+        <article class="card goal" id="cardGoal">
+          <h3>Savings goal</h3>
+          <div id="goalBody"></div>
+          <p class="toast" id="goalToast" role="status" hidden></p>
+        </article>
+        <article class="card debt" id="cardDebt">
+          <h3>Debt payoff</h3>
+          <div id="debtBody"></div>
+          <p class="toast" id="debtToast" role="status" hidden></p>
+        </article>
+        </div>
+        <article class="card lessons" id="cardLessons">
+          <h3>Penny's lessons</h3>
+          <p class="habit-intro" id="lessonSub"></p>
+          <ul class="lesson-list" id="lessonList"></ul>
+        </article>
+        <details class="card habits" id="cardHabits"><summary>Your spending style <small>optional</small></summary><div class="habits-body"><p class="habit-intro">Tell Penny what you like spending on, no judgment. Penny uses it to give tips that actually fit you, like when you go over your fun money.</p>
+          <div class="habit-tags" id="habitTags"></div>
+          <div class="habit-row">
+            <textarea id="habitNote" maxlength="160" placeholder="Add a habit in your own words, one at a time. What do you tend to spend on, or buy without planning?" aria-label="Describe your spending habits"></textarea>
+            <button type="button" id="habitSave">Add habit</button>
+          </div>
+          <p class="toast" id="habitToast" role="status" hidden></p>
+          <div class="habit-tip" id="habitList" hidden></div>
+          <p class="habit-uses">Where Penny uses this: a tip under your fun money, ideas when you go over budget, and her chat advice.</p>
+        </div></details>
+      </div>
+
+      <p class="footnote">Penny shares general money education, not personalized financial advice. <button class="link reset" id="resetBtn">Start over</button></p>
+    </section>
+  </div>
+</div>
+
+<div class="modal" id="lessonModal" hidden role="dialog" aria-modal="true" aria-labelledby="lmTitle">
+  <div class="modal-card" id="lmCard" tabindex="-1"></div>
+</div>
+
+<div class="dock" id="dock" hidden>
+  <div class="launcher" id="launcher" role="button" tabindex="0" aria-label="Chat with Penny" aria-expanded="false">
+    <span class="badge" id="badge" hidden>1</span>
+    <span class="alert-mark" id="alertMark" hidden title="Over your fun money">!</span>
+  </div>
+</div>
+
+<script>
+// ============================================================
+//  Saved settings + progress
+// ============================================================
+const STORE_KEY = 'penny-v1';
+function loadStore() {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch (e) { return {}; }
+}
+const store = loadStore();
+const settings = Object.assign({ theme: 'classic', outfit: 'none', sound: true }, store.settings || {});
+if (!['classic', 'sunset', 'neon', 'bubblegum', 'meadow'].includes(settings.theme)) settings.theme = 'classic';   // retired themes fall back
+document.documentElement.setAttribute('data-theme', settings.theme);
+
+// ============================================================
+//  Dates
+// ============================================================
+const DAY = 864e5;
+const startOfDay = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const diffDays = (a, b) => Math.round((startOfDay(a) - startOfDay(b)) / DAY);
+const toISO = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const fromISO = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const fmtDate = d => d.toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric' });
+
+const PERIODS = {
+  weekly:   { n: 52, label: 'weekly',          span: 7 },
+  biweekly: { n: 26, label: 'every two weeks', span: 14 },
+  twice:    { n: 24, label: 'twice a month',   span: 15 },
+  monthly:  { n: 12, label: 'monthly',         span: 30 }
+};
+
+function advance(d, freq) {
+  if (freq === 'weekly') return addDays(d, 7);
+  if (freq === 'biweekly') return addDays(d, 14);
+  if (freq === 'twice') return addDays(d, 15);
+  const y = d.getFullYear(), m = d.getMonth() + 1;
+  const dim = new Date(y, m + 1, 0).getDate();
+  return new Date(y, m, Math.min(d.getDate(), dim));
+}
+
+const MONTHS = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+const WEEKDAYS = ['sun','mon','tue','wed','thu','fri','sat'];
+
+// Turns things like "2026-12-05", "tomorrow", "dec 5", "friday", "the 15th" into a Date
+function parsePayday(text) {
+  const t = text.toLowerCase().trim();
+  const today = startOfDay(new Date());
+  const y = today.getFullYear();
+  let m;
+  const valid = (d, mon, day) => d.getMonth() === mon && d.getDate() === day;
+
+  if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return fromISO(t);
+  if (t === 'today') return today;
+  if (t === 'tomorrow') return addDays(today, 1);
+  if ((m = t.match(/in (\d+) days?/))) return addDays(today, +m[1]);
+  if (/in a week|next week/.test(t)) return addDays(today, 7);
+
+  if ((m = t.match(/\b(sunday|monday|tuesday|wednesday|thursday|friday|saturday|sun|mon|tues?|wed|thur?s?|fri|sat)\b/))) {
+    const target = WEEKDAYS.indexOf(m[1].slice(0, 3));
+    let add = (target - today.getDay() + 7) % 7;
+    if (add === 0) add = 7;
+    return addDays(today, add);
+  }
+
+  let mon = -1, day = -1;
+  if ((m = t.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})\b/))) {
+    mon = MONTHS.indexOf(m[1]); day = +m[2];
+  } else if ((m = t.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/))) {
+    day = +m[1]; mon = MONTHS.indexOf(m[2]);
+  } else if ((m = t.match(/^(\d{1,2})[\/\-](\d{1,2})$/))) {
+    let a = +m[1], b = +m[2];
+    if (a > 12) { mon = b - 1; day = a; } else { mon = a - 1; day = b; }
+  }
+  if (mon >= 0 && day > 0) {
+    let d = new Date(y, mon, day);
+    if (!valid(d, mon, day)) return null;
+    if (d < today) d = new Date(y + 1, mon, day);
+    return d;
+  }
+
+  if ((m = t.match(/^(?:the\s+)?(\d{1,2})(?:st|nd|rd|th)?$/))) {
+    day = +m[1];
+    if (day < 1 || day > 31) return null;
+    let d = new Date(y, today.getMonth(), day);
+    if (d < today) d = new Date(y, today.getMonth() + 1, day);
+    return d;
+  }
+  return null;
+}
+
+// ============================================================
+//  Sound effects (synthesized, no files)
+// ============================================================
+let audioCtx = null, userGesture = false;
+['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, () => { userGesture = true; }, { once: true, passive: true }));
+
+function getCtx() {
+  if (!settings.sound || !userGesture) return null;
+  if (!audioCtx) {
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; }
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  return audioCtx;
+}
+function tone(freq, t0, dur, type, vol) {
+  const c = getCtx();
+  if (!c) return;
+  const o = c.createOscillator(), g = c.createGain();
+  const t = c.currentTime + t0;
+  o.type = type || 'sine';
+  o.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol || 0.06, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(c.destination);
+  o.start(t); o.stop(t + dur + 0.05);
+}
+const sfx = {
+  blip()   { tone(660, 0, 0.07, 'triangle', 0.05); tone(880, 0.05, 0.08, 'triangle', 0.04); },
+  send()   { tone(420, 0, 0.06, 'triangle', 0.05); },
+  clink()  { tone(1318, 0, 0.28, 'sine', 0.07); tone(1760, 0.07, 0.36, 'sine', 0.06); },
+  jingle() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.09, 0.25, 'triangle', 0.06)); },
+  buzz()   { tone(160, 0, 0.18, 'sawtooth', 0.04); },
+  swap()   { tone(500, 0, 0.06, 'square', 0.025); tone(750, 0.05, 0.07, 'square', 0.025); }
+};
+
+// ============================================================
+//  Mascot
+// ============================================================
+function mascotSVG() {
+  return `
+  <svg class="mascot" viewBox="0 0 120 130" data-mood="idle" data-outfit="${settings.outfit}" aria-hidden="true">
+    <ellipse class="shadow" cx="60" cy="124" rx="30" ry="5" fill="rgba(23,55,43,0.2)"/>
+    <g class="body">
+      <g class="sprout">
+        <path d="M60 34 Q58 18 62 9" stroke="#17372B" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <path d="M62 11 Q77 2 85 13 Q73 22 62 11Z" fill="#3FB57F" stroke="#17372B" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M61 15 Q47 6 39 17 Q51 26 61 15Z" fill="#6FD3A0" stroke="#17372B" stroke-width="2.5" stroke-linejoin="round"/>
+      </g>
+      <circle cx="60" cy="78" r="44" fill="#F6B93B" stroke="#17372B" stroke-width="3.5"/>
+      <circle cx="60" cy="78" r="36" fill="none" stroke="#D9901A" stroke-width="2.5" stroke-dasharray="3 6" stroke-linecap="round"/>
+      <path d="M30 62 Q36 46 50 42" stroke="#fff" stroke-opacity="0.65" stroke-width="4" fill="none" stroke-linecap="round"/>
+
+      <circle cx="33" cy="87" r="6" fill="#FF7A59" opacity="0.55"/>
+      <circle cx="87" cy="87" r="6" fill="#FF7A59" opacity="0.55"/>
+
+      <g class="eye eye-l">
+        <circle cx="45" cy="72" r="8.5" fill="#fff" stroke="#17372B" stroke-width="2.5"/>
+        <circle class="pupil" cx="45" cy="72" r="4.2" fill="#17372B"/>
+      </g>
+      <g class="eye eye-r">
+        <circle cx="75" cy="72" r="8.5" fill="#fff" stroke="#17372B" stroke-width="2.5"/>
+        <circle class="pupil" cx="75" cy="72" r="4.2" fill="#17372B"/>
+      </g>
+      <path class="wink-arc" d="M67 73 Q75 64 83 73" stroke="#17372B" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+
+      <path class="m-smile" d="M47 89 Q60 101 73 89" stroke="#17372B" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <ellipse class="m-talk" cx="60" cy="92" rx="7" ry="6" fill="#17372B"/>
+      <path class="m-think" d="M50 93 Q58 89 71 94" stroke="#17372B" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <g class="m-happy">
+        <path d="M43 86 Q60 112 77 86Z" fill="#17372B" stroke="#17372B" stroke-width="2" stroke-linejoin="round"/>
+        <ellipse cx="60" cy="97" rx="6" ry="3.2" fill="#FF7A59"/>
+      </g>
+
+      <!-- outfits -->
+      <g class="outfit o-cap">
+        <path d="M42 36 L42 47 Q60 55 78 47 L78 36 Z" fill="#2D5C49" stroke="#17372B" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M60 11 L102 26 L60 41 L18 26 Z" fill="#17372B" stroke="#17372B" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M60 26 L96 27 L96 42" stroke="#F6B93B" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="96" cy="45" r="3.2" fill="#F6B93B" stroke="#17372B" stroke-width="1.5"/>
+        <circle cx="60" cy="26" r="2.8" fill="#F6B93B"/>
+      </g>
+      <g class="outfit o-shades">
+        <path d="M32 70 L21 65 M88 70 L99 65" stroke="#17372B" stroke-width="3" stroke-linecap="round"/>
+        <rect x="32" y="63" width="26" height="18" rx="6" fill="#17372B"/>
+        <rect x="62" y="63" width="26" height="18" rx="6" fill="#17372B"/>
+        <path d="M58 70 H62" stroke="#17372B" stroke-width="3"/>
+        <path d="M36 68 L43 68 M66 68 L73 68" stroke="#fff" stroke-opacity="0.55" stroke-width="2.5" stroke-linecap="round"/>
+      </g>
+      <g class="outfit o-party">
+        <path d="M60 3 L40 41 Q60 47 80 41 Z" fill="#FF7A59" stroke="#17372B" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M52 24 Q60 28 68 24 M47 33 Q60 38 73 33" stroke="#FFE3A3" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <circle cx="60" cy="5" r="5" fill="#FFE3A3" stroke="#17372B" stroke-width="2"/>
+      </g>
+      <g class="outfit o-phones">
+        <path d="M14 86 C14 12 106 12 106 86" stroke="#17372B" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <rect x="5" y="68" width="17" height="32" rx="7" fill="#FF7A59" stroke="#17372B" stroke-width="2.5"/>
+        <rect x="98" y="68" width="17" height="32" rx="7" fill="#FF7A59" stroke="#17372B" stroke-width="2.5"/>
+      </g>
+      <g class="outfit o-crown">
+        <path d="M38 44 L40 14 L52 28 L60 9 L68 28 L80 14 L82 44 Q60 50 38 44Z" fill="#FFD84D" stroke="#17372B" stroke-width="2.5" stroke-linejoin="round"/>
+        <circle cx="40" cy="14" r="3.2" fill="#FF7A59" stroke="#17372B" stroke-width="1.5"/>
+        <circle cx="60" cy="9" r="3.2" fill="#FF7A59" stroke="#17372B" stroke-width="1.5"/>
+        <circle cx="80" cy="14" r="3.2" fill="#FF7A59" stroke="#17372B" stroke-width="1.5"/>
+        <circle cx="60" cy="38" r="3.4" fill="#3FB57F" stroke="#17372B" stroke-width="1.5"/>
+      </g>
+
+      <g class="sparkles" fill="#FFE3A3" stroke="#17372B" stroke-width="1.5" stroke-linejoin="round">
+        <path transform="translate(12 46)" d="M0 -8 L2.4 -2.4 L8 0 L2.4 2.4 L0 8 L-2.4 2.4 L-8 0 L-2.4 -2.4Z"/>
+        <path transform="translate(110 40)" d="M0 -8 L2.4 -2.4 L8 0 L2.4 2.4 L0 8 L-2.4 2.4 L-8 0 L-2.4 -2.4Z"/>
+        <path transform="translate(104 112)" d="M0 -7 L2 -2 L7 0 L2 2 L0 7 L-2 2 L-7 0 L-2 -2Z"/>
+      </g>
+    </g>
+  </svg>`;
+}
+
+const $ = s => document.querySelector(s);
+const messagesEl = $('#messages'), qrEl = $('#qr'), inputEl = $('#userInput');
+const sendBtn = $('#sendBtn'), statusEl = $('#status'), chatStatusEl = $('#chatStatus'), inputbar = $('#inputbar');
+const wrap = $('#mascotWrap'), quipEl = $('#quip');
+const chatCol = $('#chatCol'), dock = $('#dock'), launcher = $('#launcher'), badgeEl = $('#badge');
+const toolwrap = $('#toolwrap'), panel = $('#panel');
+wrap.innerHTML = mascotSVG();
+const mascot = wrap.querySelector('svg');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+let mood = 'idle';
+let track = { x: 0, y: 0 };
+let busy = false;
+let lastSpeaker = null;
+let dash = false;        // true once Payday HQ is the main screen
+let chatOpen = false;    // popup state (only matters in dash mode)
+let unread = 0;
+
+function applyPupils(x, y) {
+  mascot.style.setProperty('--px', x + 'px');
+  mascot.style.setProperty('--py', y + 'px');
+}
+function setMood(m) {
+  mood = m;
+  mascot.setAttribute('data-mood', m);
+  if (m === 'think') applyPupils(3, -3);
+  else applyPupils(track.x, track.y);
+}
+function setStatus(t) { statusEl.textContent = t; chatStatusEl.textContent = t; }
+
+window.addEventListener('pointermove', e => {
+  const r = mascot.getBoundingClientRect();
+  const cx = r.left + r.width / 2, cy = r.top + r.height * 0.6;
+  const dx = e.clientX - cx, dy = e.clientY - cy;
+  const d = Math.hypot(dx, dy) || 1;
+  const k = Math.min(1, d / 200);
+  track.x = +(dx / d * 3.6 * k).toFixed(2);
+  track.y = +(dy / d * 3.6 * k).toFixed(2);
+  if (mood !== 'think') applyPupils(track.x, track.y);
+});
+
+let quipTimer;
+function showQuip(text, ms) {
+  quipEl.textContent = text;
+  quipEl.classList.add('show');
+  clearTimeout(quipTimer);
+  quipTimer = setTimeout(() => quipEl.classList.remove('show'), ms || 2600);
+}
+
+const quips = [
+  "Boop! Careful, coins are ticklish.",
+  "Hehe, do that again.",
+  "Eyes up here. Oh wait, you are.",
+  "Fun fact: I'm 100% pure gold. Okay, mostly.",
+  "Treat yourself a little today. I mean it.",
+  "Psst, future you says thanks."
+];
+wrap.addEventListener('click', async () => {
+  if (busy || dash) return;
+  setMood(Math.random() > 0.5 ? 'happy' : 'wink');
+  sfx.clink();
+  showQuip(quips[Math.floor(Math.random() * quips.length)], 2200);
+  await sleep(1300);
+  if (!busy) setMood('idle');
+});
+
+const ICONS = {
+  payfirst: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  tfsa: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+  fhsa: '<path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+  compound: '<path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+  etf: '<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',
+  hanger: '<path d="M12 9V7.5a2 2 0 1 1 2 2"/><path d="m12 9-9 6.3a1 1 0 0 0 .6 1.7h16.8a1 1 0 0 0 .6-1.7z"/>',
+  sound: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/>',
+  muted: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="m17 9 5 6M22 9l-5 6"/>',
+  lifebuoy: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="m5.6 5.6 3.9 3.9M14.5 14.5l3.9 3.9M18.4 5.6l-3.9 3.9M9.5 14.5l-3.9 3.9"/>',
+  smile: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14a4 4 0 0 0 7 0"/><path d="M9 9.5h.01M15 9.5h.01"/>',
+  card: '<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/><path d="M6 15h4"/>',
+  debt: '<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/><path d="M6 15h4"/>',
+  cap: '<path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11.5V16c3 2.5 9 2.5 12 0v-4.5"/>',
+  glasses: '<circle cx="7" cy="14" r="3.5"/><circle cx="17" cy="14" r="3.5"/><path d="M10.5 14h3M3.5 14 5 7M20.5 14 19 7"/>',
+  party: '<path d="M5 20 12 4l7 16z"/><path d="M8 14h8M12 4V2.5"/>',
+  headphones: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
+  crown: '<path d="m3 8 4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',
+  sparkle: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+  cash: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.7"/><path d="M6 12h.01M18 12h.01"/>',
+  trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4"/><path d="M12 13v4M8.5 20h7M10 17h4"/>',
+  shirt: '<path d="m8 3-5 3 2.5 4L8 9v12h8V9l2.5 1L21 6l-5-3a4 4 0 0 1-8 0z"/>',
+  food: '<path d="M6 3v6a2 2 0 0 0 4 0V3M8 3v18"/><path d="M17 21V3c-2.5 1.5-3.5 4-3.5 7.5H17"/>',
+  game: '<rect x="2.5" y="7" width="19" height="11" rx="5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><path d="M15.5 11.5h.01M18 13.5h.01"/>',
+  tv: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+  gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13"/><path d="M12 8c-3 0-4.5-1-4.5-2.5S10 3 12 8c2-5 4.5-3.5 4.5-2.5S15 8 12 8z"/>',
+  bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+  flame: '<path d="M12 22c4 0 7-2.7 7-6.8 0-3-1.7-5-3.3-6.8-.6 1.3-1.2 2-2.2 2.4C14 7 13 4.5 10.5 2 10.5 6 5 8.5 5 15.2 5 19.3 8 22 12 22z"/>',
+  target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  leaf: '<path d="M5 19c0-9 5-14 15-14 0 10-5 15-13 15"/><path d="M5 19 13 11"/>',
+  hourglass: '<path d="M6 3h12M6 21h12"/><path d="M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/>',
+  repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="m7 22-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
+  note: '<path d="M5 3h10l4 4v14H5z"/><path d="M14 3v5h5M8 13h8M8 17h5"/>',
+  coin: '<circle cx="12" cy="12" r="9"/><path d="M14.5 9.2c-.5-.8-1.4-1.2-2.5-1.2-1.5 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1 2-2.5 2c-1.1 0-2-.4-2.5-1.2M12 6v2M12 16v2"/>',
+  chat: '<path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1.2-4.6A8 8 0 1 1 21 12z"/>',
+  check: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>'
+};
+// bare line icon that follows the text colour
+const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
+// coloured tile in the same style as the lesson list
+const TILE_CLR = { debt: 'b', card: 'b', payfirst: 'a', tfsa: 'b', fhsa: 'c', compound: 'd', etf: 'e', hanger: 'a', sound: 'd', muted: 'b', lifebuoy: 'b', smile: 'c', cap: 'a', glasses: 'e', party: 'c', headphones: 'd', crown: 'c', sparkle: 'c', cash: 'a', trophy: 'c', shirt: 'a', food: 'c', game: 'e', tv: 'b', phone: 'd', gift: 'b', bulb: 'c', flame: 'b', target: 'a', leaf: 'd', hourglass: 'e', repeat: 'a', note: 'e', coin: 'c', chat: 'd', check: 'd' };
+function tile(n, size) { return `<span class="ico-tile t-${TILE_CLR[n] || 'a'}${size ? ' ' + size : ''}" aria-hidden="true"><svg viewBox="0 0 24 24">${ICONS[n] || ''}</svg></span>`; }
+const icoTile = (id, sm) => tile(id, sm ? 'sm' : '');
+// Claude replies sometimes include emojis, so strip them to keep the look consistent
+const stripEmoji = t => String(t).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu, '').replace(/ {2,}/g, ' ').replace(/\s+([.,!?])/g, '$1');
+
+// ============================================================
+//  Wardrobe: outfits, themes, sound toggle
+// ============================================================
+const OUTFITS = [['none', 'smile', 'None'], ['cap', 'cap', 'Grad cap'], ['shades', 'glasses', 'Shades'], ['party', 'party', 'Party hat'], ['phones', 'headphones', 'Headphones'], ['crown', 'crown', 'Crown']];
+const THEMES = [['classic', 'Classic', '#FBF4E6', '#F6B93B'], ['sunset', 'Sunset', '#FFEBD9', '#E5446D'], ['neon', 'Neon Night', '#0F1020', '#3DE0D0'], ['bubblegum', 'Bubblegum', '#FFE6F2', '#9B5DE5'], ['meadow', 'Meadow', '#E6F4E4', '#17703F']];
+
+const wardrobeEl = $('#wardrobe'), wardrobeBtn = $('#wardrobeBtn'), soundBtn = $('#soundBtn');
+wardrobeBtn.innerHTML = tile('hanger', 'xs') + 'Wardrobe';
+
+function buildWardrobe() {
+  wardrobeEl.innerHTML =
+    `<div class="group"><h4>Outfit</h4><div class="chips">` +
+    OUTFITS.map(o => `<button class="chip-btn" data-outfit="${o[0]}" aria-pressed="${settings.outfit === o[0]}">${tile(o[1], 'xs')}${o[2]}</button>`).join('') +
+    `</div></div><div class="group"><h4>Theme</h4><div class="chips">` +
+    THEMES.map(t => `<button class="chip-btn" data-theme="${t[0]}" aria-pressed="${settings.theme === t[0]}"><span class="swatch" style="background:linear-gradient(135deg, ${t[2]} 50%, ${t[3]} 50%)"></span>${t[1]}</button>`).join('') +
+    `</div></div>`;
+}
+buildWardrobe();
+
+wardrobeBtn.addEventListener('click', e => {
+  e.stopPropagation();
+  const open = wardrobeEl.hidden;
+  wardrobeEl.hidden = !open;
+  wardrobeBtn.setAttribute('aria-expanded', String(open));
+});
+document.addEventListener('click', e => {
+  if (!wardrobeEl.hidden && !wardrobeEl.contains(e.target)) {
+    wardrobeEl.hidden = true;
+    wardrobeBtn.setAttribute('aria-expanded', 'false');
+  }
+});
+wardrobeEl.addEventListener('click', e => {
+  const b = e.target.closest('.chip-btn');
+  if (!b) return;
+  if (b.dataset.outfit) {
+    settings.outfit = b.dataset.outfit;
+    document.querySelectorAll('.mascot').forEach(s => s.setAttribute('data-outfit', settings.outfit));
+    setMood('happy'); sfx.swap();
+    setTimeout(() => { if (!busy) setMood('idle'); }, 1200);
+    const o = OUTFITS.find(x => x[0] === settings.outfit);
+    showQuip(settings.outfit === 'none' ? "Back to my natural look." : `${o[2]}? I look good in everything.`, 2200);
+  }
+  if (b.dataset.theme) {
+    settings.theme = b.dataset.theme;
+    document.documentElement.setAttribute('data-theme', settings.theme);
+    sfx.swap();
+  }
+  buildWardrobe();
+  saveStore();
+});
+
+function updateSoundBtn() {
+  soundBtn.innerHTML = tile(settings.sound ? 'sound' : 'muted', 'xs') + (settings.sound ? 'Sound' : 'Muted');
+  soundBtn.setAttribute('aria-pressed', String(settings.sound));
+}
+soundBtn.addEventListener('click', () => {
+  settings.sound = !settings.sound;
+  updateSoundBtn();
+  if (settings.sound) { userGesture = true; sfx.clink(); }
+  saveStore();
+});
+updateSoundBtn();
+
+// ============================================================
+//  Background coins
+// ============================================================
+if (!reduced) {
+  for (let i = 0; i < 14; i++) {
+    const c = document.createElement('div');
+    c.className = 'bg-coin';
+    const size = 24 + Math.round(Math.random() * 22);
+    c.style.width = c.style.height = size + 'px';
+    c.style.fontSize = size + 'px';
+    c.style.left = (3 + i * 7 + Math.random() * 4) + '%';
+    c.style.animationDuration = (18 + Math.random() * 14) + 's';
+    c.style.animationDelay = (-Math.random() * 20) + 's';
+    document.body.appendChild(c);
+  }
+}
+
+// ============================================================
+//  State
+// ============================================================
+const state = {
+  step: 'name',
+  name: '', age: 0,
+  freq: null,
+  payday: null,
+  income: 0, goal: 0,
+  fun: 0, spends: [], celebrated: null,
+  habits: { items: [] },
+  saving: null,
+  streak: { count: 0, best: 0, last: null },
+  lessons: {},
+  debts: [],
+  history: []
+};
+
+// returns true if the browser actually kept the data
+function saveStore() {
+  try {
+    const profile = state.step === 'chat' ? {
+      name: state.name, age: state.age, freq: state.freq,
+      income: state.income, goal: state.goal,
+      payday: toISO(state.payday), fun: state.fun,
+      spends: state.spends, celebrated: state.celebrated,
+      habits: state.habits, saving: state.saving, streak: state.streak, lessons: state.lessons, debts: state.debts
+    } : null;
+    localStorage.setItem(STORE_KEY, JSON.stringify({ settings, profile }));
+    return true;
+  } catch (e) { return false; }
+}
+
+// ============================================================
+//  Helpers
+// ============================================================
+const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const plain = html => html.replace(/<[^>]+>/g, '');
+const money = n => '$' + Math.round(n).toLocaleString('en-CA');
+function fmt(n) {
+  const r = Math.round(n * 100) / 100;
+  const whole = Number.isInteger(r);
+  return (r < 0 ? '-' : '') + '$' + Math.abs(r).toLocaleString('en-CA', { minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: 2 });
+}
+
+function numbersIn(text) {
+  return (text.replace(/,/g, '').match(/\d+(\.\d+)?/g) || []).map(Number);
+}
+// "450" -> 450, "400-500" -> 450
+function amountFrom(text) {
+  const n = numbersIn(text);
+  if (!n.length) return NaN;
+  return Math.round(n.length >= 2 ? (n[0] + n[1]) / 2 : n[0]);
+}
+
+function scrollDown() {
+  messagesEl.scrollTo({ top: messagesEl.scrollHeight, behavior: reduced ? 'auto' : 'smooth' });
+}
+
+function runCounts(root) {
+  root.querySelectorAll('.count').forEach(el => {
+    const to = +el.dataset.to, pre = el.dataset.pre || '', suf = el.dataset.suf || '';
+    if (reduced) { el.textContent = pre + to.toLocaleString('en-CA') + suf; return; }
+    const start = performance.now(), dur = 1000;
+    const tick = now => {
+      const t = Math.min(1, (now - start) / dur);
+      const e = 1 - Math.pow(1 - t, 3);
+      el.textContent = pre + Math.round(to * e).toLocaleString('en-CA') + suf;
+      if (t < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+}
+
+function confetti() {
+  sfx.jingle();
+  if (reduced) return;
+  let ox, oy;
+  if (dash) { ox = innerWidth / 2; oy = innerHeight * 0.35; }
+  else {
+    const r = mascot.getBoundingClientRect();
+    ox = r.left + r.width / 2; oy = r.top + r.height / 2;
+  }
+  for (let i = 0; i < 30; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti' + (i % 3 === 0 ? ' leaf' : '');
+    p.style.left = ox + 'px';
+    p.style.top = oy + 'px';
+    p.style.setProperty('--dx', (Math.random() * 360 - 180) + 'px');
+    p.style.setProperty('--dy', (-(Math.random() * 140 + 50)) + 'px');
+    p.style.animationDelay = (Math.random() * 0.15) + 's';
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 1800);
+  }
+}
+
+function shake(el) {
+  sfx.buzz();
+  if (reduced) return;
+  const t = el || inputbar;
+  t.classList.remove('shake');
+  void t.offsetWidth;
+  t.classList.add('shake');
+}
+
+// ============================================================
+//  Rendering messages
+// ============================================================
+function updateBadge() {
+  badgeEl.hidden = unread === 0;
+  badgeEl.textContent = unread > 9 ? '9+' : String(unread);
+  launcher.classList.toggle('has-unread', unread > 0);
+}
+
+function addRow(role, innerHTML) {
+  const row = document.createElement('div');
+  const continuing = role === 'ai' && lastSpeaker === 'ai';
+  row.className = 'row ' + role + (role === 'ai' && !continuing ? ' first' : '');
+  if (role === 'ai') {
+    row.innerHTML = `<div class="av ${continuing ? 'spacer' : ''}">${continuing ? '' : mascotSVG()}</div><div class="bubble">${innerHTML}</div>`;
+  } else {
+    row.innerHTML = `<div class="bubble">${innerHTML}</div>`;
+  }
+  messagesEl.appendChild(row);
+  lastSpeaker = role;
+  scrollDown();
+  runCounts(row);
+  return row;
+}
+
+const addAI = html => {
+  html = stripEmoji(html);
+  sfx.blip();
+  if (dash && !chatOpen) { unread++; updateBadge(); }
+  return addRow('ai', html);
+};
+const addUser = text => { sfx.send(); return addRow('user', esc(text)); };
+
+let typingPrev = null;
+function showTyping() {
+  typingPrev = lastSpeaker;
+  const row = addRow('ai', '<div class="dots"><span></span><span></span><span></span></div>');
+  row.id = 'typing';
+}
+// the typing dots are temporary, so they must not count as "Penny just spoke"
+function removeTyping() {
+  const t = $('#typing');
+  if (t) { t.remove(); lastSpeaker = typingPrev; }
+}
+
+function setQR(options) {
+  qrEl.innerHTML = '';
+  options.forEach((opt, i) => {
+    const b = document.createElement('button');
+    b.textContent = opt;
+    b.style.animationDelay = (i * 70) + 'ms';
+    b.onclick = () => send(opt);
+    qrEl.appendChild(b);
+  });
+  scrollDown();
+}
+const clearQR = () => { qrEl.innerHTML = ''; };
+
+function setBusy(b) {
+  busy = b;
+  inputEl.disabled = b;
+  sendBtn.disabled = b;
+}
+
+async function penny(parts) {
+  for (const raw of parts) {
+    const p = typeof raw === 'string' ? { t: raw } : raw;
+    const len = plain(p.t).length;
+    setMood('think'); setStatus('thinking...');
+    showTyping();
+    await sleep(reduced ? 100 : 320 + Math.min(len * 6, 700));
+    removeTyping();
+    addAI(p.t);
+    setMood('talk'); setStatus('typing...');
+    await sleep(reduced ? 100 : Math.min(250 + len * 6, 900));
+    if (p.mood) {
+      setMood(p.mood);
+      if (p.mood === 'happy') confetti();
+      await sleep(900);
+    }
+    setMood('idle');
+  }
+  setStatus('online and counting coins');
+}
+
+// ============================================================
+//  Card builders (used in chat and in the dashboard)
+// ============================================================
+function statCards(items) {
+  return '<div class="stats">' + items.map(i =>
+    `<div class="stat ${i.cls || ''}"><div class="lab">${i.label}</div><div class="val"><span class="count" data-to="${Math.round(i.value)}" data-pre="$"></span></div></div>`
+  ).join('') + '</div>';
+}
+function progress(pct, left, right) {
+  return `<div class="bar"><i style="--w:${Math.min(100, pct)}%"></i></div><div class="bar-cap"><span>${left}</span><span>${right}</span></div>`;
+}
+
+// ============================================================
+//  Chat popup (dash mode)
+// ============================================================
+function setChatOpen(o) {
+  chatOpen = o;
+  chatCol.classList.toggle('open', o);
+  launcher.setAttribute('aria-expanded', String(o));
+  if (o) {
+    unread = 0; updateBadge();
+    scrollDown();
+    setTimeout(() => { if (!inputEl.disabled) inputEl.focus({ preventScroll: true }); }, 260);
+  }
+}
+launcher.addEventListener('click', () => { if (dash) { sfx.swap(); setChatOpen(!chatOpen); } });
+launcher.addEventListener('keydown', e => { if (dash && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setChatOpen(!chatOpen); } });
+$('#chatClose').addEventListener('click', () => setChatOpen(false));
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && dash && chatOpen) setChatOpen(false); });
+
+// ============================================================
+//  Payday HQ
+// ============================================================
+let selectedISO = null;
+let lastDay = null;
+let lastAddedT = null;
+
+function spentTotal() { return state.spends.reduce((s, x) => s + x.amt, 0); }
+function funLeft() { return state.fun - spentTotal(); }
+function daysToPayday() { return diffDays(state.payday, new Date()); }
+const spendsOn = iso => state.spends.filter(s => s.d === iso);
+
+// Penny moves into the corner and Payday HQ takes over the screen
+async function enterDashboard(animate) {
+  if (dash) return;
+  const doAnim = animate && !reduced;
+  const first = wrap.getBoundingClientRect();
+  if (doAnim) {
+    chatCol.classList.add('collapsing');
+    await sleep(560);
+  }
+  dash = true;
+  document.body.classList.add('dash');
+  chatCol.classList.remove('collapsing');
+  dock.hidden = false;
+  dock.insertBefore(quipEl, launcher);
+  launcher.appendChild(wrap);
+  $('#toolSlot').appendChild(toolwrap);
+  wardrobeEl.hidden = true;
+  panel.hidden = false;
+  window.scrollTo(0, 0);
+  setChatOpen(false);
+
+  if (doAnim) {
+    panel.classList.remove('enter'); void panel.offsetWidth; panel.classList.add('enter');
+    const last = wrap.getBoundingClientRect();
+    if (wrap.animate && last.width && first.width) {
+      const dx = first.left - last.left, dy = first.top - last.top, s = first.width / last.width;
+      wrap.animate(
+        [{ transformOrigin: 'top left', transform: `translate(${dx}px, ${dy}px) scale(${s})` },
+         { transformOrigin: 'top left', transform: 'none' }],
+        { duration: 900, easing: 'cubic-bezier(.3,1.15,.4,1)' }
+      );
+    }
+    setMood('happy');
+    setTimeout(() => { if (!busy) setMood('idle'); }, 1300);
+  }
+  lastDay = startOfDay(new Date()).getTime();
+  renderPanel();
+}
+
+function renderPanel() {
+  const today = startOfDay(new Date());
+  const P = startOfDay(state.payday);
+  const dl = diffDays(P, today);
+
+  $('#hqSub').textContent = state.name + "'s money dashboard";
+  if (dl === 0) $('#pdDays').innerHTML = ic('sparkle'); else $('#pdDays').textContent = dl;
+  $('#pdLabel').textContent = dl === 0 ? "It's payday!" : (dl === 1 ? 'day to payday' : 'days to payday');
+  $('#pdDate').textContent = fmtDate(P);
+
+  const span = Math.min(31, Math.max(PERIODS[state.freq].span, dl));
+  const pct = Math.round(100 * (span - dl) / span);
+  $('#pdBar').style.setProperty('--w', pct + '%');
+  $('#pdPct').textContent = pct + '% there';
+
+  renderPlan();
+  renderHabits();
+  renderStreak();
+  renderGoal();
+  renderDebt();
+  renderLessons();
+  renderDays();
+  renderLog();
+  renderFun();
+  tick();
+}
+
+let planEditing = false, planMsg = '';
+function renderPlan() {
+  const body = $('#planBody');
+  if (planEditing && body.querySelector('#planIncome')) return;   // keep the open form while other cards refresh
+  if (planEditing) {
+    body.innerHTML = `<div class="plan-edit">
+      <label for="planIncome">Paycheque each payday</label>
+      <input id="planIncome" type="text" inputmode="decimal" autocomplete="off" value="${state.income}" />
+      <label for="planSave">Saved first each payday</label>
+      <input id="planSave" type="text" inputmode="decimal" autocomplete="off" value="${state.goal}" />
+      <p class="toast warn" id="planErr" role="status" hidden></p>
+      <div class="goal-actions"><button type="button" class="mini-btn" data-plan="save">Save changes</button><button type="button" class="mini-btn ghost" data-plan="cancel">Cancel</button></div></div>`;
+    return;
+  }
+  const income = state.income, saved = state.goal, spent = spentTotal();
+  const pct = Math.round(saved / income * 100);
+  const yearly = saved * PERIODS[state.freq].n;
+  const debtPP = debtPerPayday();
+  const left = income - saved - spent - debtPP;
+  const debtPct = Math.max(0, Math.min(100 - pct, Math.round(debtPP / income * 1000) / 10));
+  const spentPct = Math.max(0, Math.min(100 - pct - debtPct, Math.round(spent / income * 1000) / 10));
+  const g = state.saving;
+  const gp = g ? Math.min(100, Math.round(100 * g.saved / g.target)) : 0;
+  body.innerHTML = `
+    <div class="pay-total"><span>Your whole paycheque</span><b>${fmt(income)}</b></div>
+    <div class="pay-bar" role="img" aria-label="${pct}% saved first, ${spentPct}% spent, the rest left for you"><i class="save" style="width:${pct}%"></i>${debtPP ? `<i class="debt" style="width:${debtPct}%"></i>` : ''}<i class="spent" style="width:${spentPct}%"></i><i class="keep"></i></div>
+    <div class="pay-row save"><span><span class="dot"></span>Saved first (${pct}%)</span><b>&minus; ${fmt(saved)}</b></div>
+    ${debtPP ? `<div class="pay-row debt"><span><span class="dot"></span>Debt payment</span><b>&minus; ${fmt(debtPP)}</b></div>` : ''}
+    <div class="pay-row spent"><span><span class="dot"></span>Spent so far</span><b>${spent ? '&minus; ' + fmt(spent) : fmt(0)}</b></div>
+    <div class="pay-row keep"><span><span class="dot"></span>Left for you</span><b class="${left < 0 ? 'neg' : ''}">${fmt(left)}</b></div>
+    ${g ? `<div class="plan-goal"><div class="pg-top"><span>Saved toward ${esc(g.name)}</span><b>${fmt(g.saved)} <small>of ${fmt(g.target)}</small></b></div><div class="bar"><i style="--w:${gp}%"></i></div></div>` : ''}
+    <p class="plan-tip">${debtPP ? `Move the ${fmt(saved)} first and make your ${fmt(debtPP)} debt payment, then the rest is yours to enjoy.` : `Move the ${fmt(saved)} first, then the rest is yours to enjoy.`} That adds up to ${fmt(yearly)} a year saved.</p>
+    ${planMsg ? `<p class="plan-msg" role="status">${planMsg}</p>` : ''}
+    <div class="plan-actions"><button type="button" class="link" data-plan="edit">Edit paycheque or savings</button></div>`;
+}
+$('#planBody').addEventListener('click', e => {
+  const b = e.target.closest('button[data-plan]');
+  if (!b) return;
+  if (b.dataset.plan === 'edit') { planEditing = true; renderPlan(); $('#planIncome').focus(); return; }
+  if (b.dataset.plan === 'cancel') { planEditing = false; renderPlan(); return; }
+  const inc = parseMoney($('#planIncome').value), sv = parseMoney($('#planSave').value);
+  const err = $('#planErr');
+  if (!(inc > 0) || inc > 1000000) { err.textContent = 'Type what lands in your account each payday, like 450.'; err.hidden = false; return; }
+  if (!(sv > 0) || sv >= inc) { err.textContent = 'Saved first needs to be more than $0 and less than your whole paycheque.'; err.hidden = false; return; }
+  state.income = inc; state.goal = sv;
+  const ok = saveStore();
+  planEditing = false;
+  planMsg = 'Updated.' + (ok ? ' Saved on this device.' : " Heads up: this browser isn't keeping data.");
+  renderPanel(); sfx.clink();
+  setTimeout(() => { planMsg = ''; renderPlan(); }, 4000);
+});
+$('#planBody').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && (e.target.id === 'planIncome' || e.target.id === 'planSave')) { e.preventDefault(); $('#planBody [data-plan="save"]').click(); }
+});
+
+// one tile for every day of the pay period
+function renderDays() {
+  const today = startOfDay(new Date());
+  const P = startOfDay(state.payday);
+  const dl = diffDays(P, today);
+  const span = Math.min(31, Math.max(PERIODS[state.freq].span, dl));
+  const start = addDays(P, -span);
+  if (!selectedISO || fromISO(selectedISO) < start || fromISO(selectedISO) > P) selectedISO = toISO(today);
+
+  const daysEl = $('#days');
+  daysEl.innerHTML = '';
+  for (let i = 0; i <= span; i++) {
+    const d = addDays(start, i);
+    const left = diffDays(P, d);
+    const iso = toISO(d);
+    const isPast = d < today, isToday = d.getTime() === today.getTime(), isPay = left === 0;
+    const n = spendsOn(iso).length;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'day' + (isPast ? ' past' : '') + (isToday ? ' today' : '') + (isPay ? ' pay' : '') + (n ? ' has' : '') + (iso === selectedISO ? ' sel' : '');
+    b.dataset.iso = iso;
+    b.setAttribute('aria-pressed', String(iso === selectedISO));
+    b.title = (isPay ? 'Payday!' : left + (left === 1 ? ' day to payday' : ' days to payday')) + (n ? ` · ${n} logged` : '');
+    b.innerHTML = `<span class="wd">${d.toLocaleDateString('en-CA', { weekday: 'short' })}</span><b>${d.getDate()}</b><small>${isPay ? ic('cash') : isPast ? '✓' : left + 'd'}</small>`;
+    daysEl.appendChild(b);
+  }
+}
+
+// the log card always shows the selected day
+function renderLog() {
+  const today = startOfDay(new Date()), P = startOfDay(state.payday);
+  const d = fromISO(selectedISO);
+  const left = diffDays(P, d), fromNow = diffDays(d, today);
+
+  $('#logDate').textContent = fmtDate(d);
+  $('#logToday').hidden = fromNow === 0;
+
+  let sub;
+  if (left === 0) sub = 'Payday! Log anything you spend today.';
+  else if (fromNow === 0) sub = `Today. ${left} ${left === 1 ? 'day' : 'days'} to payday.`;
+  else if (fromNow < 0) sub = `${-fromNow} ${fromNow === -1 ? 'day' : 'days'} ago.`;
+  else sub = `Planning ahead: ${fromNow} ${fromNow === 1 ? 'day' : 'days'} from now.`;
+  $('#logSub').textContent = sub;
+
+  const entries = spendsOn(selectedISO);
+  const total = entries.reduce((s, x) => s + x.amt, 0);
+  $('#logTotal').textContent = entries.length ? `Spent this day: ${fmt(total)}` : '';
+
+  const ul = $('#spends');
+  ul.innerHTML = '';
+  if (!entries.length) {
+    const li = document.createElement('li');
+    li.className = 'empty'; li.style.cssText = 'background:none;border:0;padding:0;animation:none';
+    li.textContent = 'Nothing logged for this day yet.';
+    ul.appendChild(li);
+  }
+  entries.forEach(s => {
+    const li = document.createElement('li');
+    if (s.t === lastAddedT) li.className = 'fresh';
+    const a = document.createElement('span'); a.textContent = s.note || 'Fun stuff';
+    const b = document.createElement('span'); b.textContent = fmt(s.amt);
+    const x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.title = 'Remove'; x.dataset.i = state.spends.indexOf(s); x.setAttribute('aria-label', 'Remove this entry');
+    li.append(a, b, x);
+    ul.appendChild(li);
+  });
+}
+
+function renderFun() {
+  const left = funLeft(), spent = spentTotal();
+  const dl = daysToPayday();
+  const lf = $('#funLeft');
+  lf.textContent = fmt(left);
+  lf.classList.toggle('neg', left < 0);
+  $('#funBudget').textContent = fmt(state.fun);
+  const pct = state.fun > 0 ? Math.min(100, spent / state.fun * 100) : 0;
+  $('#funBar').style.setProperty('--w', pct + '%');
+  $('#funBarWrap').classList.toggle('over', spent > state.fun);
+
+  let line;
+  if (dl === 0) line = "Payday is here! Your fun money refreshes tomorrow.";
+  else if (left > 0) line = `That's about ${fmt(left / Math.max(1, dl))} a day until payday. Go enjoy it.`;
+  else if (left === 0) line = "Right on budget. Free hangouts are still fun until payday!";
+  else line = "A little over this time, and that's okay. Keep the next few days low-key.";
+  $('#funDay').textContent = line;
+  renderOver(left);
+  renderHabitTips();
+  $('#funSpent').textContent = state.spends.length
+    ? `${fmt(spent)} spent across ${state.spends.length} ${state.spends.length === 1 ? 'entry' : 'entries'} this payday.`
+    : 'Nothing logged yet this payday.';
+  renderChart();
+  renderPlan();
+}
+
+// ---- bento extras: welcome, pace chart, recent spending ----
+const shortDate = d => d.toLocaleDateString('en-CA', { month: 'short', day: 'numeric' });
+function periodInfo() {
+  const today = startOfDay(new Date()), P = startOfDay(state.payday);
+  const dl = diffDays(P, today);
+  const span = Math.min(31, Math.max(PERIODS[state.freq].span, dl));
+  const start = addDays(P, -span);
+  const elapsed = Math.min(span, Math.max(0, diffDays(today, start)));
+  return { today, P, dl, span, start, elapsed };
+}
+function niceTop(v) {
+  v = Math.max(10, v);
+  const mag = Math.pow(10, Math.floor(Math.log10(v)));
+  for (const m of [1, 1.5, 2, 2.5, 5, 10]) if (m * mag >= v) return m * mag;
+  return 10 * mag;
+}
+function renderChart() {
+  const { today, dl, span, start, elapsed } = periodInfo();
+  const fun = state.fun, top = niceTop(fun);
+  const spentTo = i => { const iso = toISO(addDays(start, i)); return state.spends.reduce((s, x) => s + (x.d <= iso ? x.amt : 0), 0); };
+  const leftNow = fun - spentTo(elapsed);
+  const X = i => 50 + 250 * (span ? i / span : 0);
+  const Y = v => 150 - 138 * Math.max(0, Math.min(top, v)) / top;
+  const pts = [];
+  for (let i = 0; i <= elapsed; i++) pts.push([X(i), Y(fun - spentTo(i)), fun - spentTo(i)]);
+  const line = pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+  const area = 'M' + X(0).toFixed(1) + ' 150 L' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L') + ' L' + X(elapsed).toFixed(1) + ' 150Z';
+  const perDay = spentTo(elapsed) / (elapsed + 1);
+  const projEnd = leftNow - perDay * (span - elapsed);
+  const ticks = [0, top / 2, top].map(v => `<line class="ch-grid" x1="50" x2="300" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="ch-txt" x="42" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end">${fmt(v)}</text>`).join('');
+  let proj = '';
+  if (elapsed < span) proj = `<line class="ch-proj" x1="${X(elapsed).toFixed(1)}" y1="${Y(leftNow).toFixed(1)}" x2="${X(span).toFixed(1)}" y2="${Y(projEnd).toFixed(1)}"/><circle class="ch-dot" r="4.5" style="stroke-width:3" cx="${X(span).toFixed(1)}" cy="${Y(projEnd).toFixed(1)}"/>`;
+  const todayLbl = (elapsed >= 2 && elapsed <= span - 2) ? `<text class="ch-txt" x="${X(elapsed).toFixed(1)}" y="176" text-anchor="middle">${shortDate(today)}</text>` : '';
+  const over = leftNow < 0;
+  const svg = `<svg viewBox="0 0 320 186" role="img" aria-label="Line chart of your fun money from ${shortDate(start)} to payday. ${fmt(leftNow)} left today.">${ticks}
+    <line class="ch-pace" x1="${X(0)}" y1="${Y(fun).toFixed(1)}" x2="${X(span)}" y2="${Y(0)}"/>
+    <path class="ch-area" d="${area}"/><polyline class="ch-line${over ? ' over' : ''}" points="${line}"/>${proj}
+    <circle class="ch-dot" cx="${X(elapsed).toFixed(1)}" cy="${Y(leftNow).toFixed(1)}" r="6.5"/>
+    <text class="ch-txt" x="50" y="176">${shortDate(start)}</text>${todayLbl}<text class="ch-txt" x="300" y="176" text-anchor="end">${shortDate(addDays(start, span))}</text></svg>`;
+  $('#chartSvg').innerHTML = svg;
+  $('#chartBig').innerHTML = fmt(funLeft()) + ' <small style="font:700 0.85rem var(--body);color:var(--muted)">left</small>';
+  const diff = leftNow - fun * (1 - (span ? elapsed / span : 1));
+  const pill = $('#chartPill');
+  pill.classList.toggle('over', diff < -0.5);
+  pill.textContent = Math.abs(diff) < 0.5 ? 'On pace' : (diff > 0 ? money(diff) + ' under pace' : money(-diff) + ' over pace');
+  let cap;
+  if (dl === 0) cap = 'Payday is here. Your fun money resets for the next pay period.';
+  else if (!state.spends.length) cap = 'Nothing logged yet. Log what you spend and Penny draws your pace here. The grey line is an even pace.';
+  else if (projEnd >= 0) cap = `At this pace you'll have about ${money(projEnd)} left at payday. The grey line is an even pace.`;
+  else cap = `At this pace the money runs out around ${shortDate(addDays(today, Math.max(0, Math.floor(leftNow / (perDay || 1)))))}. A few low-key days gets you back on track.`;
+  $('#chartCap').textContent = cap;
+}
+
+function showToast(text, warn) {
+  const t = $('#logToast');
+  t.textContent = text;
+  t.classList.toggle('warn', !!warn);
+  t.hidden = false;
+  t.style.animation = 'none'; void t.offsetWidth; t.style.animation = '';
+}
+
+// picking a day clears whatever was typed, so you never log to the wrong date
+function selectDay(iso) {
+  if (iso === selectedISO) return;
+  selectedISO = iso;
+  $('#spendAmt').value = '';
+  $('#spendNote').value = '';
+  $('#logToast').hidden = true;
+  lastAddedT = null;
+  renderDays();
+  renderLog();
+  sfx.swap();
+}
+
+$('#days').addEventListener('click', e => {
+  const b = e.target.closest('.day');
+  if (b) selectDay(b.dataset.iso);
+});
+$('#logToday').addEventListener('click', () => selectDay(toISO(startOfDay(new Date()))));
+
+$('#spends').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  state.spends.splice(+b.dataset.i, 1);
+  lastAddedT = null;
+  const saved = saveStore();
+  renderDays(); renderLog(); renderFun(); sfx.swap();
+  showToast(saved ? 'Removed. Saved on this device.' : "Removed, but this browser isn't keeping data.", !saved);
+});
+
+// ============================================================
+//  Over budget help + spending habits
+// ============================================================
+let crossedOver = false;
+const consumeOver = () => { const c = crossedOver; crossedOver = false; return c; };
+
+const HABIT_TAGS = [
+  ['clothes', 'Clothes and drops', 'shirt'], ['food', 'Food and drinks', 'food'], ['going', 'Going out', 'sparkle'],
+  ['games', 'Gaming', 'game'], ['subs', 'Subscriptions', 'tv'], ['tech', 'Gadgets', 'phone'], ['gifts', 'Treating others', 'gift']
+];
+const HABIT_TIPS = {
+  clothes: "Spot something you want? Save it to a wishlist and wait 48 hours. If you still love it, buy it with next payday's fun money (and check for a sale first).",
+  food: "Pick one day a week for takeout or a coffee run, and pack or cook the rest. You keep the treat and the budget.",
+  going: "Choose the one hangout you care about most this week, and make the others free or cheap, like a walk or game night at home.",
+  games: "Wait for a sale before buying, and finish what you already own first.",
+  subs: "Check your subscriptions. Pausing one you barely use is a quiet win.",
+  tech: "Hold off on upgrades for a week and see if you still want it.",
+  gifts: "Being generous is great. Set a small gift amount per payday so it fits inside your fun money."
+};
+
+function normHabits(h) {
+  h = h || {};
+  if (Array.isArray(h.items)) return { items: h.items.filter(x => x && (x.t === 'tag' || x.t === 'note') && typeof x.v === 'string') };
+  const items = [];
+  (h.tags || []).forEach(v => items.push({ t: 'tag', v }));
+  if (h.note) items.push({ t: 'note', v: String(h.note) });
+  return { items };
+}
+const HABIT_KEYS = {
+  clothes: /clothes|shoes?|sneakers?|outfit|fashion|hoodie|jacket|jeans|shopping/i,
+  food: /food|coffee|takeout|take-out|restaurant|eating|snacks?|drinks?|boba|doordash|uber ?eats|lunch/i,
+  going: /part(y|ies)|going out|\bbars?\b|clubs?|concerts?|hang ?outs?|night out/i,
+  games: /games?\b|gaming|steam|xbox|playstation|ps5|skins?|v-?bucks/i,
+  subs: /subscriptions?|netflix|spotify|prime|disney|premium/i,
+  tech: /phones?|gadgets?|tech|laptops?|headphones?|airpods|upgrades?|electronics/i,
+  gifts: /gifts?|treat(ing)? (my|other|friends)|buy(ing)? for (my )?(friends|family|others)/i
+};
+const GENERIC_TIP = 'A short pause before buying works for most habits: wait 24 hours, then decide.';
+const tagName = t => (HABIT_TAGS.find(x => x[0] === t) || [0, t])[1];
+const plainLabel = s => s;
+const tagIcon = t => (HABIT_TAGS.find(x => x[0] === t) || [])[2];
+function tipForNote(text) {
+  for (const k in HABIT_KEYS) if (HABIT_KEYS[k].test(text) && HABIT_TIPS[k]) return HABIT_TIPS[k];
+  return GENERIC_TIP;
+}
+// newest first, each with a label (what they told Penny) and a matching tip
+function habitEntries() {
+  return state.habits.items.map((it, idx) => it.t === 'tag'
+    ? { idx, icon: tagIcon(it.v), label: tagName(it.v), short: plainLabel(tagName(it.v)), tip: HABIT_TIPS[it.v] || GENERIC_TIP }
+    : { idx, label: '“' + it.v + '”', short: it.v.length > 24 ? it.v.slice(0, 22) + '...' : it.v, tip: tipForNote(it.v) }
+  ).reverse();
+}
+
+function habitsPrompt() {
+  const items = state.habits.items;
+  if (!items.length) return '';
+  const tags = items.filter(i => i.t === 'tag').map(i => plainLabel(tagName(i.v)));
+  const notes = items.filter(i => i.t === 'note').map(i => i.v.replace(/"/g, "'"));
+  return `\nSpending habits they chose to share (use these for tips, never to shame them):${tags.length ? '\n- Likes spending on: ' + tags.join(', ') : ''}${notes.map(n => '\n- In their words: "' + n + '"').join('')}\n`;
+}
+
+let openOthers = false;
+function renderHabitTips() {
+  const list = $('#habitList'), ft = $('#funTip'), es = habitEntries();
+  ft.hidden = !es.length; list.hidden = !es.length;
+  if (!es.length) { list.innerHTML = ''; return; }
+  const block = e => `<div class="habit-entry"><div class="he-top"><span class="said-q">${e.icon ? tile(e.icon, 'xs') + ' ' : ''}${esc(e.label)}</span><button type="button" class="he-x" data-rm="${e.idx}" aria-label="Remove this habit">✕</button></div><div class="tipline">${tile('bulb', 'xs')}<span><strong>Penny's tip:</strong> ${e.tip}</span></div></div>`;
+  const rest = es.slice(1);
+  list.innerHTML = `<div class="said">You told Penny:</div>${block(es[0])}`
+    + (rest.length ? `<details class="more-habits"${openOthers ? ' open' : ''}><summary>Other habits (${rest.length})</summary>${rest.map(block).join('')}</details>` : '');
+  ft.innerHTML = tile('bulb', 'xs') + ' ' + esc(es[0].short + ': ' + es[0].tip);
+}
+
+function fixItems() {
+  const over = -funLeft(), dl = daysToPayday();
+  const items = [
+    { icon: 'leaf', title: 'Go low-key until payday', text: dl > 0 ? `${dl} ${dl === 1 ? 'day' : 'days'} to go. Free hangouts, cooking at home and walking instead of riding keep things from getting worse.` : "Payday is today, so a fresh fun money budget is right around the corner." },
+    { icon: 'hourglass', title: 'Try the 24 hour pause', text: "Next time you want something, save it and wait a day. If you still want it, it goes in next payday's fun money." },
+    { icon: 'repeat', title: 'Return or resell something', text: `Check the return window on recent buys, or sell something you don't use. Getting back even ${fmt(Math.min(over, 20))} helps.` }
+  ];
+  const es = habitEntries().slice(0, 2);
+  if (es.length) items.push(...es.map(e => ({ icon: 'bulb', title: 'For your style: ' + e.short, text: e.tip })));
+  else items.push({ icon: 'note', title: 'Tell Penny your habits', text: "Share what you like spending on (it's optional) and I'll give tips that fit you.", action: { label: 'Open spending style', fn: 'habits' } });
+  items.push({ icon: 'coin', title: 'One-time reset', text: `Add ${fmt(over)} to this payday's fun budget. It comes out of what you'd save, so use it once, not as a habit.`, action: { label: `Add ${fmt(over)}`, fn: 'topup' } });
+  items.push({ icon: 'chat', title: 'Talk it through', text: "Chat with Penny for ideas that fit your week.", action: { label: 'Ask Penny', fn: 'ask' } });
+  return items;
+}
+
+function setFixBtn(open) { $('#fixBtn').innerHTML = open ? 'Hide ideas' : tile('lifebuoy', 'xs') + 'Ways to get back on track'; }
+function renderFix() {
+  const box = $('#fixBox');
+  box.innerHTML = '';
+  fixItems().forEach(i => {
+    const d = document.createElement('div');
+    d.className = 'fix-item';
+    const h = document.createElement('h4'); h.innerHTML = tile(i.icon, 'xs') + '<span>' + esc(i.title) + '</span>';
+    const pEl = document.createElement('p'); pEl.textContent = i.text;
+    d.append(h, pEl);
+    if (i.action) { const b = document.createElement('button'); b.type = 'button'; b.dataset.fn = i.action.fn; b.textContent = i.action.label; d.appendChild(b); }
+    box.appendChild(d);
+  });
+}
+
+function openFix(open) {
+  const box = $('#fixBox');
+  if (open && funLeft() < 0) { renderFix(); box.hidden = false; try { box.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }
+  else box.hidden = true;
+  setFixBtn(!box.hidden);
+}
+
+function renderOver(left) {
+  const over = left < 0;
+  $('#alertMark').hidden = !over;
+  launcher.classList.toggle('over', over);
+  $('#fixBtn').hidden = !over;
+  if (!over) $('#fixBox').hidden = true;
+  else if (!$('#fixBox').hidden) renderFix();
+  setFixBtn(!$('#fixBox').hidden);
+}
+
+// chat nudge when the form pushes someone over
+function overNudge() {
+  addAI(`Heads up, you're ${fmt(-funLeft())} over your fun money. No guilt, it happens! I put some ways to get back on track in Payday HQ.`);
+  setQR(['Show me ways to get back on track', 'How do I not overspend?']);
+}
+
+$('#fixBtn').addEventListener('click', () => openFix($('#fixBox').hidden));
+$('#fixBox').addEventListener('click', e => {
+  const b = e.target.closest('button[data-fn]');
+  if (!b) return;
+  if (b.dataset.fn === 'topup') {
+    state.fun = Math.round(spentTotal() * 100) / 100;
+    const saved = saveStore();
+    renderFun(); sfx.clink();
+    showToast(`Added to your fun budget. It's now ${fmt(state.fun)} for this payday.` + (saved ? '' : " (This browser isn't keeping data.)"), !saved);
+    showQuip("Reset done! Fresh start from here.", 3000);
+  } else if (b.dataset.fn === 'habits') {
+    const h = $('.card.habits'); h.open = true; try { h.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} $('#habitNote').focus({ preventScroll: true });
+  } else if (b.dataset.fn === 'ask') {
+    setChatOpen(true); send('Help me get back on track');
+  }
+});
+
+function renderHabits() {
+  $('#habitTags').innerHTML = HABIT_TAGS.map(t => `<button type="button" class="chip-btn" data-tag="${t[0]}" aria-pressed="${state.habits.items.some(i => i.t === 'tag' && i.v === t[0])}">${tile(t[2], 'xs')}${t[1]}</button>`).join('');
+}
+function habitToast(text, warn) {
+  const t = $('#habitToast');
+  t.textContent = text; t.classList.toggle('warn', !!warn); t.hidden = false;
+  t.style.animation = 'none'; void t.offsetWidth; t.style.animation = '';
+}
+function saveHabits(msg, quiet) {
+  const saved = saveStore();
+  renderHabitTips();
+  habitToast(saved ? msg + (quiet ? '' : ' Penny will use this for tips and chat advice.') + ' Saved on this device.' : msg + " Heads up: this browser isn't keeping data.", !saved);
+  sfx.swap();
+  if (!$('#fixBox').hidden) renderFix();
+}
+$('#habitTags').addEventListener('click', e => {
+  const b = e.target.closest('[data-tag]');
+  if (!b) return;
+  const items = state.habits.items, i = items.findIndex(x => x.t === 'tag' && x.v === b.dataset.tag);
+  if (i >= 0) items.splice(i, 1); else items.push({ t: 'tag', v: b.dataset.tag });
+  renderHabits();
+  saveHabits(i >= 0 ? 'Removed.' : 'Got it.', i >= 0);
+});
+function addHabit() {
+  const box = $('#habitNote'), v = box.value.trim().slice(0, 160), items = state.habits.items;
+  if (!v) { habitToast('Type a habit first, like "I buy snacks every day".', true); return; }
+  if (items.some(x => x.t === 'note' && x.v.toLowerCase() === v.toLowerCase())) { habitToast('You already added that one.', true); return; }
+  if (items.filter(x => x.t === 'note').length >= 6) { habitToast('That is plenty! Remove one to add another.', true); return; }
+  items.push({ t: 'note', v });
+  box.value = '';
+  saveHabits('Added.');
+}
+$('#habitSave').addEventListener('click', addHabit);
+$('#habitNote').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addHabit(); } });
+$('#habitList').addEventListener('click', e => {
+  const b = e.target.closest('[data-rm]');
+  if (!b) return;
+  state.habits.items.splice(+b.dataset.rm, 1);
+  renderHabits();
+  saveHabits('Removed.', true);
+});
+$('#habitList').addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('more-habits')) openOthers = e.target.open; }, true);
+
+// ============================================================
+//  Streak, savings goal, lessons
+// ============================================================
+function renderStreak() {
+  const el = $('#streakPill'), st = state.streak;
+  el.classList.toggle('hot', st.count > 0);
+  el.innerHTML = st.count > 0
+    ? tile('flame', 'xs') + `<span>${st.count} pay ${st.count === 1 ? 'period' : 'periods'} in a row` + (st.best > st.count ? ` · best ${st.best}` : '') + '</span>'
+    : tile('target', 'xs') + '<span>Stay within fun money to start a streak</span>';
+}
+
+const fmtLong = d => d.toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' });
+function parseMoney(raw) {
+  let r = String(raw || '').trim();
+  if (/^[^.]*,\d{1,2}$/.test(r)) r = r.replace(',', '.');
+  const n = parseFloat(r.replace(/[^0-9.]/g, ''));
+  return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0;
+}
+function goalPrompt() {
+  const g = state.saving;
+  if (!g) return '';
+  return `\nThey have a savings goal in Payday HQ: ${String(g.name).replace(/\n/g, ' ').slice(0, 30)}, ${fmt(g.saved)} saved of ${fmt(g.target)}. Cheer them on, and mention it when it fits.\n`;
+}
+
+function goalToast(text, warn) {
+  const t = $('#goalToast');
+  t.textContent = text; t.classList.toggle('warn', !!warn); t.hidden = false;
+  t.style.animation = 'none'; void t.offsetWidth; t.style.animation = '';
+}
+const savedNote = ok => ok ? ' Saved on this device.' : " Heads up: this browser isn't keeping data.";
+
+function renderGoal() {
+  const el = $('#goalBody'), g = state.saving;
+  renderPlan();
+  if (!g) {
+    el.innerHTML = `<p class="habit-intro">What are you saving for? Pick one or type your own, then log savings as you set money aside.</p>
+      <div class="goal-chips">${['Laptop', 'Trip', 'Car', 'Emergency fund', 'Concert'].map(n => `<button type="button" class="chip-btn" data-gname="${n}">${n}</button>`).join('')}</div>
+      <div class="goal-form"><input type="text" class="g-name" id="goalName" maxlength="30" placeholder="Goal name" aria-label="Goal name" />
+      <input type="text" class="g-amt" id="goalTarget" inputmode="decimal" autocomplete="off" placeholder="$ target" aria-label="Target amount" />
+      <button type="button" class="mini-btn" id="goalStart">Start goal</button></div>`;
+    return;
+  }
+  const pct = Math.min(100, Math.round(100 * g.saved / g.target));
+  if (g.saved >= g.target) {
+    el.innerHTML = `<div class="goal-done"><div class="big">${ic('trophy')} ${esc(g.name)} is fully funded!</div>
+      <p class="goal-eta">${fmt(g.saved)} saved. You paid future you, nicely done.</p>
+      <div class="goal-actions" style="justify-content:center"><button type="button" class="mini-btn" id="goalNew">Start a new goal</button></div></div>`;
+    return;
+  }
+  const left = g.target - g.saved, n = Math.max(1, Math.ceil(left / Math.max(1, state.goal)));
+  let d = state.payday; for (let i = 1; i < n; i++) d = advance(d, state.freq);
+  el.innerHTML = `<div class="goal-top"><span class="goal-name">${esc(g.name)}</span><span class="goal-amt">${fmt(g.saved)} <small>of ${fmt(g.target)}</small></span></div>
+    <div class="bar"><i style="--w:${pct}%"></i></div>
+    <div class="bar-cap"><span>${pct}% there</span><span>${fmt(left)} to go</span></div>
+    <p class="goal-eta">At ${fmt(state.goal)} each payday, you'd get there in about ${n} ${n === 1 ? 'payday' : 'paydays'} (around ${fmtLong(d)}).</p>
+    <div class="goal-form"><input type="text" class="g-amt" id="goalAmt" inputmode="decimal" autocomplete="off" placeholder="$ saved" aria-label="Amount saved" />
+      <button type="button" class="mini-btn" id="goalAdd">Add savings</button>
+      <button type="button" class="mini-btn ghost" id="goalQuick">Saved my ${fmt(state.goal)}</button></div>
+    <div class="goal-actions"><button type="button" class="link-btn" id="goalReset">Change goal</button></div>`;
+}
+
+function startGoal() {
+  const name = ($('#goalName').value || '').trim().slice(0, 30), target = parseMoney($('#goalTarget').value);
+  if (!name || target <= 0 || target > 1000000) { goalToast('Give your goal a name and a target amount, like Laptop and 1200.', true); return; }
+  state.saving = { name, target, saved: 0, entries: [] };
+  const ok = saveStore();
+  renderGoal(); sfx.clink();
+  goalToast(`✓ Goal started: ${name}, ${fmt(target)}.` + savedNote(ok), !ok);
+  showQuip(`New goal: ${name}! Let's get it.`, 3000);
+}
+
+// adds to the goal, returns { done, left } or null when there is no goal to add to
+function addSaving(amt) {
+  const g = state.saving;
+  if (!g || !(amt > 0) || g.saved >= g.target) return null;
+  g.saved = Math.round((g.saved + amt) * 100) / 100;
+  g.entries.push({ amt, t: Date.now() });
+  const ok = saveStore();
+  const done = g.saved >= g.target;
+  renderGoal(); sfx.clink();
+  goalToast(done ? `✓ Added ${fmt(amt)}. ${g.name} is fully funded!` + savedNote(ok) : `✓ Added ${fmt(amt)} to ${g.name}. ${fmt(g.target - g.saved)} to go.` + savedNote(ok), !ok);
+  if (done) { confetti(); showQuip(`${g.name} is fully funded!`, 4500); if (!chatOpen) addAI(`You did it! <strong>${esc(g.name)}</strong> is fully funded. That's real paying-future-you energy. Want to set the next goal?`); }
+  return { done, left: g.target - g.saved };
+}
+
+$('#goalBody').addEventListener('click', e => {
+  const t = e.target.closest('button');
+  if (!t) return;
+  if (t.dataset.gname) { $('#goalName').value = t.dataset.gname; $('#goalTarget').focus(); return; }
+  if (t.id === 'goalStart') startGoal();
+  else if (t.id === 'goalAdd') {
+    const amt = parseMoney($('#goalAmt').value);
+    if (!(amt > 0)) { goalToast('Type how much you saved first, like 25.', true); return; }
+    addSaving(amt);
+  }
+  else if (t.id === 'goalQuick') addSaving(state.goal);
+  else if (t.id === 'goalNew') { state.saving = null; saveStore(); renderGoal(); $('#goalToast').hidden = true; }
+  else if (t.id === 'goalReset') {
+    if (t.dataset.sure) { state.saving = null; saveStore(); renderGoal(); $('#goalToast').hidden = true; }
+    else { t.dataset.sure = '1'; t.textContent = 'Tap again to clear this goal'; }
+  }
+});
+$('#goalBody').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  if (e.target.id === 'goalAmt') { e.preventDefault(); $('#goalAdd').click(); }
+  else if (e.target.id === 'goalName' || e.target.id === 'goalTarget') { e.preventDefault(); $('#goalStart').click(); }
+});
+
+// "I saved 25" in chat
+function tryLogSaving(val) {
+  if (/\?/.test(val)) return null;
+  const m = val.match(/\b(?:i\s+)?(?:just\s+)?(?:saved|put away|put aside|set aside|stashed)\s+(?:about\s+|around\s+)?\$?\s*(\d[\d,]*(?:\.\d{1,2})?)/i);
+  if (!m) return null;
+  const amt = parseFloat(m[1].replace(/,/g, ''));
+  return amt > 0 ? { amt } : null;
+}
+async function handleSaving(sv) {
+  const g = state.saving;
+  if (!g || g.saved >= g.target) {
+    await penny([{ t: `Nice, ${fmt(sv.amt)} set aside!`, mood: 'happy' }, g ? "Your last goal is already funded. Start a new one in Payday HQ and I'll track it." : "Set a savings goal in Payday HQ and I'll track it for you."]);
+    setQR(DEFAULT_QR); return;
+  }
+  const r = addSaving(sv.amt);
+  const parts = [{ t: `Nice, ${fmt(sv.amt)} toward <strong>${esc(g.name)}</strong>!`, mood: 'happy' }];
+  parts.push(r.done ? "That fully funds it. You did it!" : `${fmt(r.left)} to go. Keep it up.`);
+  await penny(parts);
+  setQR(DEFAULT_QR);
+}
+
+
+// ============================================================
+//  Debt payoff
+// ============================================================
+const DEBT_TYPES = {
+  card:    { label: 'Credit card',  ico: 'card', def: 'Credit card' },
+  student: { label: 'Student loan', ico: 'cap',  def: 'Student loan' },
+  other:   { label: 'Other loan',   ico: 'cash', def: 'Loan' }
+};
+const MAX_DEBTS = 5;
+const activeDebts = () => state.debts.filter(d => d.bal > 0.005);
+// what the monthly payments work out to on each payday
+function debtPerPayday() { return activeDebts().reduce((s, d) => s + d.pay, 0) * 12 / PERIODS[state.freq].n; }
+const monthYear = d => d.toLocaleDateString('en-CA', { month: 'short', year: 'numeric' });
+
+// month-by-month payoff: interest is added, then the payment comes off
+function payoffPlan(d) {
+  const r = d.apr / 1200;
+  let bal = d.bal, months = 0, interest = 0;
+  if (r > 0 && d.pay <= bal * r + 0.005) return { never: true, monthlyInterest: bal * r };
+  while (bal > 0.005 && months < 1200) {
+    const i = bal * r;
+    interest += i;
+    bal = bal + i - Math.min(d.pay, bal + i);
+    months++;
+  }
+  const now = new Date();
+  return { months, interest, date: new Date(now.getFullYear(), now.getMonth() + months, 1) };
+}
+
+let debtEditing = null, debtType = 'card';
+function debtToast(text, warn) {
+  const t = $('#debtToast');
+  t.textContent = text; t.classList.toggle('warn', !!warn); t.hidden = false;
+  t.style.animation = 'none'; void t.offsetWidth; t.style.animation = '';
+}
+const parsePct = v => { const n = parseFloat(String(v).replace(/[^\d.]/g, '')); return isNaN(n) ? NaN : n; };
+
+function renderDebt() {
+  const body = $('#debtBody');
+  if (debtEditing && body.querySelector('#debtBal')) return;   // keep the open form while other cards refresh
+  if (debtEditing) {
+    const d = debtEditing === 'new' ? null : state.debts.find(x => x.id === debtEditing);
+    const type = d ? d.type : debtType;
+    body.innerHTML = `<div class="debt-form">
+      ${d ? '' : `<div class="debt-types" role="group" aria-label="Type of debt">${Object.keys(DEBT_TYPES).map(k => `<button type="button" class="chip-btn" data-dtype="${k}" aria-pressed="${k === type}">${DEBT_TYPES[k].label}</button>`).join('')}</div>`}
+      <label for="debtName">Name (optional)</label>
+      <input id="debtName" type="text" maxlength="24" autocomplete="off" placeholder="${DEBT_TYPES[type].def}" value="${d ? esc(d.name) : ''}" />
+      <label for="debtBal">What you owe right now</label>
+      <input id="debtBal" type="text" inputmode="decimal" autocomplete="off" placeholder="$ balance" value="${d ? d.bal : ''}" />
+      <label for="debtApr">Yearly interest rate (APR, %)</label>
+      <input id="debtApr" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 19.99" value="${d ? d.apr : ''}" />
+      <label for="debtPay">What you pay each month</label>
+      <input id="debtPay" type="text" inputmode="decimal" autocomplete="off" placeholder="$ per month" value="${d ? d.pay : ''}" />
+      <p class="toast warn" id="debtErr" role="alert" hidden></p>
+      <div class="goal-actions"><button type="button" class="mini-btn" data-dact="save">${d ? 'Save changes' : 'Add debt'}</button><button type="button" class="mini-btn ghost" data-dact="cancel">Cancel</button></div></div>`;
+    return;
+  }
+  const all = state.debts, act = activeDebts();
+  if (!all.length) {
+    body.innerHTML = `<p class="habit-intro">Paying off a credit card, student loan or other loan? Add it here and Penny will map your path to $0, with the payment built into your plan.</p>
+      <div class="goal-actions"><button type="button" class="mini-btn" data-dact="add">Add a debt</button></div>`;
+    return;
+  }
+  const owed = act.reduce((s, d) => s + d.bal, 0);
+  const sorted = [...act].sort((a, b) => b.apr - a.apr);
+  const paid = all.filter(d => d.bal <= 0.005);
+  const item = d => {
+    const done = d.bal <= 0.005, T = DEBT_TYPES[d.type] || DEBT_TYPES.other;
+    const pct = Math.min(100, Math.round(100 * (d.start - d.bal) / d.start));
+    if (done) return `<div class="debt-item debt-paid" data-id="${d.id}"><div class="debt-head">${tile('trophy', 'sm')}<span class="debt-name">${esc(d.name)} is paid off<small>${fmt(d.start)} cleared. Nice work.</small></span></div>
+      <div class="debt-links"><button type="button" class="link-btn" data-dact="remove" data-id="${d.id}">Remove from list</button></div></div>`;
+    const pl = payoffPlan(d);
+    const eta = pl.never
+      ? `Your ${fmt(d.pay)} a month doesn't cover the interest (about ${fmt(pl.monthlyInterest)} a month). Raise your payment a bit to start shrinking the balance.`
+      : `Paying ${fmt(d.pay)} a month, you'd be done around <strong>${monthYear(pl.date)}</strong> (${pl.months} ${pl.months === 1 ? 'month' : 'months'}).${pl.interest > 0.5 ? ` Interest along the way: about ${fmt(pl.interest)}.` : ''}`;
+    return `<div class="debt-item" data-id="${d.id}">
+      <div class="debt-head">${tile(T.ico, 'sm')}<span class="debt-name">${esc(d.name)}<small>${d.name === T.def || d.name === T.label ? '' : T.label + ' at '}${d.apr}% APR</small></span><b>${fmt(d.bal)}</b></div>
+      <div class="bar"><i style="--w:${pct}%"></i></div>
+      <div class="bar-cap"><span>${pct}% paid off</span><span>${fmt(d.start - d.bal)} of ${fmt(d.start)}</span></div>
+      <p class="goal-eta">${eta}</p>
+      <div class="goal-form"><input type="text" class="g-amt debt-amt" data-id="${d.id}" inputmode="decimal" autocomplete="off" placeholder="$ paid" aria-label="Amount paid on ${esc(d.name)}" />
+        <button type="button" class="mini-btn" data-dact="pay" data-id="${d.id}">Log payment</button>
+        <button type="button" class="mini-btn ghost" data-dact="quick" data-id="${d.id}">Paid my ${fmt(Math.min(d.pay, d.bal))}</button></div>
+      <div class="debt-links"><button type="button" class="link-btn" data-dact="edit" data-id="${d.id}">Edit balance or payment</button><button type="button" class="link-btn" data-dact="remove" data-id="${d.id}">Remove</button></div></div>`;
+  };
+  body.innerHTML = (act.length ? `<div class="debt-total"><span>${act.length === 1 ? 'You owe' : 'You owe in total'}</span><b>${fmt(owed)}</b></div>` : '') +
+    sorted.map(item).join('') + paid.map(item).join('') +
+    (act.length > 1 ? `<p class="debt-tip">Avalanche tip: after the payments you owe, put any extra toward <strong>${esc(sorted[0].name)}</strong> first. It has the highest rate, so it costs you the most.</p>` : '') +
+    (all.length < MAX_DEBTS ? `<div class="goal-actions"><button type="button" class="link-btn" data-dact="add">Add another debt</button></div>` : '');
+}
+
+// pays down a balance, returns { applied, left, done } or null
+function logDebtPayment(id, amt) {
+  const d = state.debts.find(x => x.id === id);
+  if (!d || d.bal <= 0.005 || !(amt > 0)) return null;
+  const applied = Math.min(amt, d.bal);
+  d.bal = Math.round((d.bal - applied) * 100) / 100;
+  d.entries = d.entries || [];
+  d.entries.push({ amt: applied, t: Date.now() });
+  const ok = saveStore();
+  const done = d.bal <= 0.005;
+  renderPanel(); sfx.clink();
+  debtToast(done ? `✓ Logged ${fmt(applied)}. ${d.name} is paid off!` + savedNote(ok) : `✓ Logged ${fmt(applied)} on ${d.name}. ${fmt(d.bal)} left.` + savedNote(ok), !ok);
+  if (done) { confetti(); showQuip(`${d.name} is paid off!`, 4500); if (!chatOpen) addAI(`You did it! <strong>${esc(d.name)}</strong> is paid off. That's money that stays in your pocket now. Want to put that payment toward savings next?`); }
+  return { applied, left: d.bal, done, name: d.name, capped: amt > applied + 0.005 };
+}
+
+$('#debtBody').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.dtype) {
+    debtType = b.dataset.dtype;
+    document.querySelectorAll('#debtBody [data-dtype]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    $('#debtName').placeholder = DEBT_TYPES[debtType].def;
+    return;
+  }
+  const act = b.dataset.dact, id = b.dataset.id;
+  if (act === 'add') {
+    if (state.debts.length >= MAX_DEBTS) { debtToast("You can track up to 5 debts. Remove one to add another.", true); return; }
+    debtEditing = 'new'; debtType = 'card'; $('#debtToast').hidden = true; renderDebt(); $('#debtBal').focus();
+  }
+  else if (act === 'cancel') { debtEditing = null; renderDebt(); }
+  else if (act === 'edit') { debtEditing = id; $('#debtToast').hidden = true; renderDebt(); $('#debtBal').focus(); }
+  else if (act === 'save') saveDebtForm();
+  else if (act === 'pay') {
+    const inp = $(`#debtBody .debt-amt[data-id="${id}"]`), amt = parseMoney(inp.value);
+    if (!(amt > 0)) { debtToast('Type how much you paid first, like 50.', true); inp.focus(); return; }
+    logDebtPayment(id, amt);
+  }
+  else if (act === 'quick') { const d = state.debts.find(x => x.id === id); if (d) logDebtPayment(id, d.pay); }
+  else if (act === 'remove') {
+    if (b.dataset.sure) { state.debts = state.debts.filter(x => x.id !== id); saveStore(); renderPanel(); $('#debtToast').hidden = true; }
+    else { b.dataset.sure = '1'; b.textContent = 'Tap again to remove'; }
+  }
+});
+$('#debtBody').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  if (e.target.classList.contains('debt-amt')) { e.preventDefault(); $(`#debtBody [data-dact="pay"][data-id="${e.target.dataset.id}"]`).click(); }
+  else if (e.target.closest('.debt-form')) { e.preventDefault(); $('#debtBody [data-dact="save"]').click(); }
+});
+
+function saveDebtForm() {
+  const err = $('#debtErr');
+  const bad = t => { err.textContent = t; err.hidden = false; };
+  const bal = parseMoney($('#debtBal').value), apr = parsePct($('#debtApr').value), pay = parseMoney($('#debtPay').value);
+  if (!(bal > 0)) return bad('Type what you owe right now, like 1200. It has to be more than $0.');
+  if (bal > 10000000) return bad("That balance looks too big. Check the number and try again.");
+  if (isNaN(apr)) return bad("Type the yearly interest rate (APR), like 19.99. It's on your statement. Use 0 if there's no interest.");
+  if (apr > 100) return bad('That rate is over 100%. Check your statement and type the yearly rate, like 19.99.');
+  if (!(pay > 0)) return bad('Type what you can pay each month, like 75.');
+  const name = ($('#debtName').value || '').trim().slice(0, 24);
+  if (debtEditing === 'new') {
+    state.debts.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), type: debtType, name: name || DEBT_TYPES[debtType].def, start: bal, bal, apr: Math.round(apr * 100) / 100, pay, entries: [] });
+  } else {
+    const d = state.debts.find(x => x.id === debtEditing);
+    if (!d) { debtEditing = null; renderDebt(); return; }
+    d.name = name || d.name; d.bal = bal; d.apr = Math.round(apr * 100) / 100; d.pay = pay;
+    if (bal > d.start) d.start = bal;
+  }
+  const ok = saveStore();
+  debtEditing = null;
+  renderPanel(); sfx.clink();
+  debtToast('✓ Debt saved. Your plan now sets aside ' + fmt(debtPerPayday()) + ' each payday for it.' + savedNote(ok), !ok);
+}
+
+// "I paid $50 on my credit card" in chat
+function tryLogDebt(val) {
+  if (/\?/.test(val)) return null;
+  const m = val.match(/\b(?:i\s+)?(?:just\s+)?(?:paid|put|sent|threw)\s+(?:about\s+|around\s+)?\$?\s*(\d[\d,]*(?:\.\d{1,2})?)\s*(?:dollars\s+|bucks\s+)?(?:on|toward|towards|to|onto|against)\s+(?:my\s+|the\s+|our\s+)?(credit\s*card|visa|mastercard|amex|card|student|osap|tuition|line\s+of\s+credit|loan|debt)/i);
+  if (!m) return null;
+  const amt = parseFloat(m[1].replace(/,/g, ''));
+  if (!(amt > 0)) return null;
+  const w = m[2].toLowerCase();
+  const kind = /card|visa|mastercard|amex/.test(w) ? 'card' : /student|osap|tuition/.test(w) ? 'student' : 'other';
+  return { amt, kind };
+}
+async function handleDebt(dl) {
+  const act = activeDebts();
+  const d = act.find(x => x.type === dl.kind) || (dl.kind === 'other' && act.length === 1 ? act[0] : null);
+  if (!d) {
+    const T = DEBT_TYPES[dl.kind];
+    await penny([{ t: `Nice, ${fmt(dl.amt)} toward debt is a solid move!`, mood: 'happy' }, state.debts.length
+      ? `I don't see an active ${T.label.toLowerCase()} in your tracker. Add it in the Debt payoff card and I'll track the balance.`
+      : "Add it in the Debt payoff card in Payday HQ and I'll track your balance and payoff date."]);
+    setQR(DEFAULT_QR); return;
+  }
+  const r = logDebtPayment(d.id, dl.amt);
+  const parts = [{ t: `Nice, ${fmt(r.applied)} toward <strong>${esc(d.name)}</strong>!`, mood: 'happy' }];
+  if (r.capped) parts.push(`That was more than the ${fmt(r.applied)} you owed, so I only counted what was left.`);
+  if (r.done) parts.push("It's fully paid off. You did it!");
+  else {
+    const pl = payoffPlan(d);
+    parts.push(pl.never ? `${fmt(r.left)} left. Your monthly payment is under the interest right now, so try raising it a little.` : `${fmt(r.left)} left. At ${fmt(d.pay)} a month you're on track to finish around ${monthYear(pl.date)}.`);
+  }
+  await penny(parts);
+  setQR(DEFAULT_QR);
+}
+
+// ---- lessons ----
+const LESSONS = [
+  { id: 'payfirst', title: 'Pay yourself first', blurb: 'The one habit that makes saving easy',
+    slides: [
+      { h: 'Savings come first', p: ["Most people spend first and save whatever is left. Usually that's nothing.", "Flip it. The moment you get paid, move your savings, then spend the rest guilt free."] },
+      { h: 'Make it automatic', p: ["Set an automatic transfer for payday. You don't have to decide or feel strong each time.", "If you never see the money in your spending account, you won't miss it."] },
+      { h: 'Small still counts', p: ["$20 every two weeks is 26 payments, so $520 in a year.", "Start small, then raise it a little whenever you get a raise or pay off something."] }
+    ],
+    quiz: [
+      { q: 'When is the best time to move money into savings?', o: ['Right after you get paid', 'At the end of the month', 'Whenever you remember', 'Once you have a lot'], a: 0, why: 'Saving first means it actually happens. Money left at the end of the month usually is not there.' },
+      { q: 'Why set up an automatic transfer?', o: ['It takes willpower out', 'It earns extra interest', 'It lowers your taxes', 'It gets you a bonus'], a: 0, why: 'Automation removes the decision. The saving happens whether or not you feel like it.' },
+      { q: 'You save $20 every two weeks. About how much after a year?', o: ['$260', '$520', '$400', '$780'], a: 1, why: 'There are 26 two-week paydays in a year, and 26 x $20 = $520.' }
+    ] },
+  { id: 'tfsa', title: 'The TFSA', blurb: 'A tax-free place to grow your money',
+    slides: [
+      { h: 'What it is', p: ["TFSA means Tax-Free Savings Account. Money you earn inside it, like interest or investment growth, isn't taxed.", "It's a type of account, not a product. You can hold plain savings or investments inside it."] },
+      { h: 'Who and how much', p: ["You build contribution room starting the year you turn 18. The yearly limit is set by the government and unused room carries forward.", "Check the CRA website for this year's number, because it can change."] },
+      { h: 'Taking money out', p: ["You can withdraw any time with no tax. The room you used comes back on January 1 of the next year.", "Going over your room is the mistake to avoid, since it can cost you a penalty."] }
+    ],
+    quiz: [
+      { q: 'What is tax-free about a TFSA?', o: ['Growth inside the account', 'Everything you earn at work', 'Only your first deposit', 'Your monthly bank fees'], a: 0, why: 'Interest and investment growth inside the account are not taxed, and neither are withdrawals.' },
+      { q: 'What can you hold inside a TFSA?', o: ['Savings or investments', 'Only a savings account', 'Only stocks you pick', 'Only government bonds'], a: 0, why: 'A TFSA is a container. Many people hold savings, ETFs, or other investments inside it.' },
+      { q: 'You withdraw money. When does that room come back?', o: ['January 1 of next year', 'The following business day', 'After thirty full days', 'Never, that room is gone'], a: 0, why: 'Withdrawn room is added back at the start of the next calendar year, so plan withdrawals carefully.' }
+    ] },
+  { id: 'fhsa', title: 'The FHSA', blurb: 'For saving up your first home',
+    slides: [
+      { h: 'A double benefit', p: ["FHSA means First Home Savings Account. Contributions can lower your taxes, like an RRSP, and qualifying withdrawals for a first home are tax-free, like a TFSA.", "That mix is what makes it special."] },
+      { h: 'The rules', p: ["You must be 18 or older, a Canadian resident, and a first-time buyer. You can put in up to $8,000 a year, with a $40,000 lifetime limit.", "Rules can change, so check the CRA website before you open one."] },
+      { h: 'Why start early', p: ["Unused yearly room can carry forward, but only up to a limit, so opening one early helps.", "You don't have to buy a home to open one. It just needs to be used for a qualifying first home to stay tax-free."] }
+    ],
+    quiz: [
+      { q: 'Who is the FHSA made for?', o: ['First-time home buyers', 'People who own a home', 'Anyone saving for school', 'Retired homeowners'], a: 0, why: 'It is built for people saving toward a first home.' },
+      { q: 'What is the double benefit?', o: ['Tax savings in, tax-free out', 'Free money from your bank', 'No limit on how much you add', 'A lower rate on a mortgage'], a: 0, why: 'Contributions can reduce your taxes, and qualifying withdrawals for a first home are tax-free.' },
+      { q: 'What is the lifetime contribution limit?', o: ['$40,000', '$8,000', '$100,000', 'There is none'], a: 0, why: 'You can add up to $8,000 a year, with a $40,000 lifetime limit. Check the CRA for any changes.' }
+    ] },
+  { id: 'compound', title: 'Compound interest', blurb: 'How money grows on its own',
+    slides: [
+      { h: 'Interest on interest', p: ["When you earn interest, it gets added to your balance. Next time you earn interest on the bigger balance.", "It starts slow and then picks up speed, like a snowball rolling downhill."] },
+      { h: 'Try it yourself', calc: true },
+      { h: 'Time is the secret', p: ["Starting at 19 instead of 29 gives your money ten extra years to snowball. That gap is bigger than most people expect.", "You don't need a lot. You need to start and keep going."] }
+    ],
+    quiz: [
+      { q: 'What makes compounding so powerful?', o: ['You earn on your earnings', 'The bank adds a bonus', 'Interest rates keep rising', 'It cuts your taxes'], a: 0, why: 'Your interest earns interest, so growth speeds up over time.' },
+      { q: 'Two people save $100 a month. One starts at 19, one at 29. Who likely ends up with more?', o: ['The one who started at 19', 'The one who started at 29', 'They end up the same', 'It depends on the bank'], a: 0, why: 'Extra years of compounding give the early starter a big edge, even with the same monthly amount.' },
+      { q: 'Is the 5% in the calculator a guarantee?', o: ['No, it is only an example', 'Yes, it is locked in for you', 'Yes, for your first full year', 'Only inside of a TFSA account'], a: 0, why: 'Real returns change. Savings rates move, and investments go up and down. It is an example, not a promise.' }
+    ] },
+  { id: 'etf', title: 'ETFs and diversifying', blurb: 'Investing without picking winners',
+    slides: [
+      { h: 'A basket of investments', p: ["An ETF is a basket that holds many investments at once, like a bunch of companies. You buy it like one stock.", "One purchase can spread your money across hundreds of businesses."] },
+      { h: "Don't use one basket", p: ["Diversifying means not putting all your eggs in one basket. If one company struggles, the rest can balance it out.", "It lowers risk without needing you to guess the winner."] },
+      { h: 'Watch the fee', p: ["Every fund charges a yearly fee called the MER. Lower is usually better, since fees come out of your growth every year.", "Invest money you won't need for a while, and have a small emergency fund first. Investments go up and down."] }
+    ],
+    quiz: [
+      { q: 'What is an ETF?', o: ['A basket of many investments', 'A type of savings account', 'A tax form for students', 'One share of one company'], a: 0, why: 'An ETF bundles many investments so you can buy a slice of all of them at once.' },
+      { q: 'Why diversify?', o: ['One bad pick hurts less', 'It guarantees a profit', 'It removes all the risk', 'It avoids all fees'], a: 0, why: 'Spreading money around means one struggling company does not sink everything. Risk goes down but not away.' },
+      { q: 'What does the MER tell you?', o: ['The fund\'s yearly fee', 'The fund\'s daily price', 'How much it grew', 'When to sell it'], a: 0, why: 'The MER is the yearly cost of owning the fund, taken from your returns. Lower is usually better.' }
+    ] },
+  { id: 'debt', title: 'Paying off debt', blurb: 'Interest, minimums and a plan to reach $0',
+    slides: [
+      { h: 'Interest is the price of borrowing', p: ["When you carry a balance, the lender charges interest. The yearly rate is called the APR. Credit cards often charge around 20% or more, so check your own statement.", "At 20%, a $1,000 balance adds about $17 of interest every month if you don't pay it down. That's money working for the bank, not you."] },
+      { h: 'Minimums keep you stuck', p: ["The minimum payment is low on purpose, so your debt lasts longer. A big chunk of it can go to interest instead of the balance.", "Paying even a bit more than the minimum, and always on time, cuts months off and saves real money. Student loans often have a lower rate than cards, so cards are usually the first target."] },
+      { h: 'Pick a payoff order', p: ["Avalanche: pay the minimum on everything, then put every extra dollar on the highest rate first. It saves the most money.", "Snowball: pay off the smallest balance first. It saves a little less, but the quick wins keep you going. Both work if you stick with them."] }
+    ],
+    quiz: [
+      { q: 'What does APR tell you?', o: ['The yearly cost of borrowing, as a percent', 'How much you owe in total', 'Your minimum payment', 'Your credit score'], a: 0, why: 'APR is the yearly rate you pay to borrow. A higher APR means your balance grows faster.' },
+      { q: 'Why is paying only the minimum a trap?', o: ['Much of it goes to interest, so the balance barely drops', 'The bank takes the money back', 'It is not allowed', 'It deletes your account'], a: 0, why: 'Minimums are set low, so interest eats a big part and the debt hangs around for years.' },
+      { q: 'With the avalanche method, which debt gets the extra money first?', o: ['The one with the highest interest rate', 'The one with the smallest balance', 'The newest one', 'The one with the lowest rate'], a: 0, why: 'Hitting the highest rate first costs you the least interest overall.' }
+    ] }
+];
+const nextLessonId = () => (LESSONS.find(l => !(l.id in state.lessons)) || LESSONS[0]).id;
+
+function renderLessons() {
+  const done = LESSONS.filter(l => l.id in state.lessons).length;
+  $('#lessonSub').textContent = `${done} of ${LESSONS.length} done. Short slides, then a quick quiz. No pressure, retake anytime.`;
+  $('#lessonList').innerHTML = LESSONS.map(l => {
+    const d = l.id in state.lessons;
+    return `<li><button type="button" class="lesson-item${d ? ' done' : ''}" data-lesson="${l.id}">${icoTile(l.id)}<span><b>${l.title}</b><span class="li-sub">${l.blurb}</span></span><span class="li-state">${d ? '✓ ' + state.lessons[l.id] + '/3' : 'Start'}</span></button></li>`;
+  }).join('');
+}
+$('#lessonList').addEventListener('click', e => {
+  const b = e.target.closest('[data-lesson]');
+  if (b) openLesson(b.dataset.lesson);
+});
+
+let lm = null;
+const lmModal = $('#lessonModal'), lmCard = $('#lmCard');
+function openLesson(id) {
+  const L = LESSONS.find(x => x.id === id);
+  if (!L) return;
+  lm = { L, phase: 'slides', step: 0, qi: 0, score: 0, picked: -1, orderQ: -1 };
+  lmModal.hidden = false;
+  document.body.classList.add('modal-open');
+  renderLesson(); sfx.swap();
+  lmCard.focus({ preventScroll: true });
+}
+function closeLesson() {
+  lmModal.hidden = true; lm = null;
+  document.body.classList.remove('modal-open');
+}
+const fv = (m, yrs) => { const r = 0.05 / 12, n = yrs * 12; return m * ((Math.pow(1 + r, n) - 1) / r); };
+
+function renderLesson() {
+  const L = lm.L, S = L.slides.length, Q = L.quiz.length;
+  const idx = lm.phase === 'slides' ? lm.step : lm.phase === 'quiz' ? S + lm.qi : S + Q;
+  const dots = Array.from({ length: S + Q }, (_, i) => `<i class="${i <= idx && lm.phase !== 'done' || lm.phase === 'done' ? 'on' : ''}"></i>`).join('');
+  let body = '';
+  if (lm.phase === 'slides') {
+    const sl = L.slides[lm.step];
+    body = `<div class="slide"><h4>${sl.h}</h4>` + (sl.calc
+      ? `<p>Pick an amount and a time. This uses an example rate of 5% a year, which is not a promise.</p>
+         <div class="calc"><label><span>Save per month</span><b id="cMonth">$100</b></label><input type="range" id="cM" min="10" max="500" step="10" value="100" aria-label="Monthly savings" />
+         <label><span>For how many years</span><b id="cYears">20 years</b></label><input type="range" id="cY" min="1" max="40" step="1" value="20" aria-label="Years" />
+         <div class="res" id="cRes"></div></div>`
+      : sl.p.map(t => `<p>${t}</p>`).join('')) + `</div>
+      <div class="modal-nav"><button type="button" class="mini-btn ghost" id="lmBack" ${lm.step === 0 ? 'disabled style="visibility:hidden"' : ''}>Back</button>
+      <button type="button" class="mini-btn" id="lmNext">${lm.step === S - 1 ? 'Start the quiz' : 'Next'}</button></div>`;
+  } else if (lm.phase === 'quiz') {
+    const q = L.quiz[lm.qi], answered = lm.picked >= 0;
+    if (lm.orderQ !== lm.qi) { lm.order = q.o.map((_, i) => i).sort(() => Math.random() - 0.5); lm.orderQ = lm.qi; }
+    body = `<div class="slide"><h4>Question ${lm.qi + 1} of ${Q}</h4><p>${q.q}</p></div>
+      <div class="opts">${lm.order.map(i => `<button type="button" class="opt${answered ? (i === q.a ? ' right' : i === lm.picked ? ' wrong' : '') : ''}" data-o="${i}" ${answered ? 'disabled' : ''}>${q.o[i]}</button>`).join('')}</div>`
+      + (answered ? `<div class="why">${lm.picked === q.a ? ic('check') + ' Right. ' : ic('bulb') + ' Not quite. '}${q.why}</div>
+      <div class="modal-nav"><span></span><button type="button" class="mini-btn" id="lmNextQ">${lm.qi === Q - 1 ? 'Finish quiz' : 'Next question'}</button></div>` : '');
+  } else {
+    const pass = lm.score >= Q - 1;
+    body = `<div class="goal-done"><div class="big">${pass ? ic('trophy') + ' Lesson complete!' : 'So close!'}</div>
+      <div class="big" style="font-size:2.6rem;margin:6px 0">${lm.score} / ${Q}</div><p class="goal-eta">${pass ? "Nice work, that's locked in." : 'Look over the slides again and give it another go.'}</p></div>
+      <div class="modal-nav">${pass
+        ? `<button type="button" class="mini-btn ghost" id="lmClose2">Done</button><button type="button" class="mini-btn" id="lmMore">${LESSONS.every(l => l.id in state.lessons) ? 'All lessons done' : 'Next lesson'}</button>`
+        : `<button type="button" class="mini-btn ghost" id="lmReview">Review slides</button><button type="button" class="mini-btn" id="lmRetry">Retry quiz</button>`}</div>`;
+  }
+  lmCard.innerHTML = `<div class="modal-top"><h3 id="lmTitle">${icoTile(L.id, true)}<span>${L.title}</span></h3><button type="button" class="modal-x" id="lmX" aria-label="Close lesson">✕</button></div><div class="dots">${dots}</div>${body}`;
+  if (lm.phase === 'slides' && L.slides[lm.step].calc) updateCalc();
+}
+function updateCalc() {
+  const m = +$('#cM').value, y = +$('#cY').value, total = fv(m, y), put = m * y * 12;
+  $('#cMonth').textContent = '$' + m; $('#cYears').textContent = y + (y === 1 ? ' year' : ' years');
+  $('#cRes').innerHTML = `${money(total)}<small>You put in ${money(put)}. Growth added about ${money(total - put)}.</small>`;
+}
+lmCard.addEventListener('input', e => { if (e.target.id === 'cM' || e.target.id === 'cY') updateCalc(); });
+lmCard.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b || !lm) return;
+  const id = b.id, L = lm.L;
+  if (id === 'lmX' || id === 'lmClose2') closeLesson();
+  else if (id === 'lmBack') { lm.step--; renderLesson(); }
+  else if (id === 'lmNext') { if (lm.step === L.slides.length - 1) { lm.phase = 'quiz'; lm.qi = 0; lm.score = 0; lm.picked = -1; lm.orderQ = -1; } else lm.step++; sfx.swap(); renderLesson(); }
+  else if (b.dataset.o !== undefined) {
+    lm.picked = +b.dataset.o;
+    const right = lm.picked === L.quiz[lm.qi].a;
+    if (right) { lm.score++; sfx.clink(); } else sfx.buzz();
+    renderLesson();
+  }
+  else if (id === 'lmNextQ') {
+    if (lm.qi === L.quiz.length - 1) {
+      lm.phase = 'done';
+      if (lm.score >= L.quiz.length - 1) {
+        const first = !(L.id in state.lessons);
+        state.lessons[L.id] = Math.max(state.lessons[L.id] || 0, lm.score);
+        saveStore(); renderLessons();
+        if (first) { confetti(); const n = Object.keys(state.lessons).length; showQuip(n === LESSONS.length ? 'All lessons done!' : `Lesson done! ${n} of ${LESSONS.length}.`, 4000); }
+      }
+    } else { lm.qi++; lm.picked = -1; lm.orderQ = -1; }
+    renderLesson();
+  }
+  else if (id === 'lmRetry') { lm.phase = 'quiz'; lm.qi = 0; lm.score = 0; lm.picked = -1; lm.orderQ = -1; renderLesson(); }
+  else if (id === 'lmReview') { lm.phase = 'slides'; lm.step = 0; renderLesson(); }
+  else if (id === 'lmMore') {
+    if (LESSONS.every(l => l.id in state.lessons)) closeLesson(); else openLesson(nextLessonId());
+  }
+});
+lmModal.addEventListener('click', e => { if (e.target === lmModal) closeLesson(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && lm) closeLesson(); });
+
+function reactionFor() {
+  const left = funLeft(), dl = daysToPayday();
+  const per = fmt(Math.max(0, left) / Math.max(1, dl));
+  if (left > 0) {
+    return [
+      `Enjoy it! ${fmt(left)} of fun money left.`,
+      `Worth it. ${fmt(left)} to go, about ${per} a day.`,
+      `Love that. You still have ${fmt(left)} to play with.`
+    ][Math.floor(Math.random() * 3)];
+  }
+  if (left === 0) return "Right on budget. That's good planning!";
+  return "That puts you a bit over your fun money. No guilt, just go easy until payday.";
+}
+
+function logSpend(amt, note, iso) {
+  iso = iso || selectedISO || toISO(startOfDay(new Date()));
+  const wasOk = funLeft() >= 0;
+  const entry = { amt: Math.round(amt * 100) / 100, note: (note || '').trim().slice(0, 30), d: iso, t: Date.now() };
+  state.spends.push(entry);
+  lastAddedT = entry.t;
+  const saved = saveStore();
+  renderDays(); renderLog(); renderFun();
+  if (wasOk && funLeft() < 0) crossedOver = true;
+  sfx.clink();
+
+  const today = toISO(startOfDay(new Date()));
+  const when = iso === today ? 'today' : fmtDate(fromISO(iso));
+  showToast(`✓ Logged ${fmt(entry.amt)}${entry.note ? ' for ' + entry.note : ''} on ${when}. ` +
+    (saved ? 'Saved on this device.' : "Heads up: this browser isn't keeping data, so it'll be gone when you close the page."), !saved);
+  return reactionFor();
+}
+
+// plain button + Enter key (no <form>): sandboxed previews can block form submits
+function submitSpend() {
+  const amtEl = $('#spendAmt'), noteEl = $('#spendNote');
+  let raw = amtEl.value.trim();
+  if (/^[^.]*,\d{1,2}$/.test(raw)) raw = raw.replace(',', '.');   // 12,50 means 12.50
+  const amt = parseFloat(raw.replace(/[^0-9.]/g, ''));
+  if (!amt || amt <= 0) {
+    shake($('#spendForm')); amtEl.focus();
+    showToast("Type how much you spent first, like 12.50, then hit Log it.", true);
+    return;
+  }
+  const msg = logSpend(amt, noteEl.value, selectedISO);
+  amtEl.value = ''; noteEl.value = '';
+  if (!busy) { setMood(funLeft() >= 0 ? 'happy' : 'wink'); setTimeout(() => { if (!busy) setMood('idle'); }, 1400); }
+  showQuip(msg, 3200);
+  if (consumeOver()) overNudge();
+}
+$('#spendBtn').addEventListener('click', submitSpend);
+['#spendAmt', '#spendNote'].forEach(q => $(q).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submitSpend(); } }));
+
+// edit fun budget
+$('#funEdit').addEventListener('click', () => {
+  const inp = $('#funInput');
+  inp.hidden = false; inp.value = Math.round(state.fun); inp.focus(); inp.select();
+  $('#funEdit').hidden = true;
+});
+function commitFun() {
+  const inp = $('#funInput');
+  if (inp.hidden) return;
+  const v = parseFloat(inp.value);
+  if (v >= 0 && isFinite(v)) { state.fun = v; saveStore(); }
+  inp.hidden = true; $('#funEdit').hidden = false;
+  renderFun();
+}
+$('#funInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') commitFun();
+  if (e.key === 'Escape') { $('#funInput').hidden = true; $('#funEdit').hidden = false; }
+});
+$('#funInput').addEventListener('blur', commitFun);
+
+// change payday
+$('#pdEdit').addEventListener('click', () => {
+  const inp = $('#pdInput');
+  inp.min = toISO(new Date());
+  inp.value = toISO(state.payday);
+  inp.hidden = !inp.hidden;
+  if (!inp.hidden) inp.focus();
+});
+$('#pdInput').addEventListener('change', e => {
+  if (!e.target.value) return;
+  if (setPayday(fromISO(e.target.value))) e.target.hidden = true;
+});
+
+function setPayday(d) {
+  if (diffDays(d, new Date()) < 0) { shake($('.card.cd')); showQuip("That date already passed. Pick an upcoming payday.", 2800); return false; }
+  state.payday = startOfDay(d);
+  state.celebrated = null;
+  selectedISO = null;
+  saveStore();
+  renderPanel();
+  const n = daysToPayday();
+  sfx.clink();
+  showQuip(n === 0 ? "Payday is today!" : `Payday moved to ${fmtDate(d)}. ${n} ${n === 1 ? 'day' : 'days'} to go!`, 2800);
+  return true;
+}
+
+// move to the next pay period if the date has passed
+function rolloverIfNeeded() {
+  let rolled = false, periods = 0;
+  while (diffDays(state.payday, new Date()) < 0) {
+    state.payday = advance(state.payday, state.freq);
+    rolled = true; periods++;
+  }
+  if (rolled) { recordPeriod(periods); state.spends = []; state.celebrated = null; selectedISO = null; saveStore(); }
+  return rolled;
+}
+
+// a pay period counts toward the streak when something was logged and it stayed within fun money
+function recordPeriod(periods) {
+  const st = state.streak, spent = spentTotal(), logged = state.spends.length > 0;
+  if (periods > 1) { st.count = 0; st.last = { kind: 'missed' }; }
+  else if (logged && spent <= state.fun) { st.count++; st.best = Math.max(st.best, st.count); st.last = { kind: 'ok' }; }
+  else { st.count = 0; st.last = { kind: logged ? 'over' : 'empty' }; }
+}
+function streakNote() {
+  const k = state.streak.last && state.streak.last.kind;
+  if (k === 'ok') return `Last pay period you stayed within your fun money. That's <strong>${state.streak.count}</strong> in a row!`;
+  if (k === 'over') return "Last pay period went over your fun money. No stress, that's why streaks restart. Fresh start now.";
+  if (k === 'empty') return "Nothing was logged last pay period, so the streak started over. Log a few things this time and it counts.";
+  if (k === 'missed') return "A couple of paydays passed while you were away, so the streak started over. Ready for a new one?";
+  return null;
+}
+
+async function celebratePayday() {
+  state.celebrated = toISO(state.payday);
+  saveStore();
+  showQuip("It's payday!", 4000);
+  if (busy) { confetti(); return; }
+  setBusy(true);
+  const parts = [{ t: `It's <strong>payday</strong>! ${ic('sparkle')} First move ${money(state.goal)} to savings, then enjoy the rest guilt free.`, mood: 'happy' }];
+  const dd = activeDebts();
+  if (dd.length) parts.push(`Your plan also sets aside ${fmt(debtPerPayday())} for debt this payday (${dd.map(d => esc(d.name)).join(', ')}). Make the payment, then log it in the Debt payoff card.`);
+  await penny(parts);
+  setBusy(false);
+}
+
+function tick() {
+  if (!state.payday || panel.hidden) return;
+  const now = new Date();
+  const todayMs = startOfDay(now).getTime();
+  if (lastDay !== null && todayMs !== lastDay) {
+    lastDay = todayMs;
+    selectedISO = null;
+    if (rolloverIfNeeded()) { const n = streakNote(); if (n) { addAI(n); showQuip('New pay period! Fresh start.', 3500); } }
+    renderPanel();
+    return;
+  }
+  const dl = diffDays(state.payday, now);
+  const el = $('#pdTick');
+  if (dl > 0) {
+    let s = Math.max(0, Math.floor((startOfDay(state.payday) - now) / 1000));
+    const d = Math.floor(s / 86400); s -= d * 86400;
+    const h = Math.floor(s / 3600); s -= h * 3600;
+    const m = Math.floor(s / 60); s -= m * 60;
+    el.textContent = `${d}d ${String(h).padStart(2, '0')}h ${String(m).padStart(2, '0')}m ${String(s).padStart(2, '0')}s until it lands`;
+  } else {
+    el.textContent = dl === 0 ? 'Check your account, it should be there.' : '';
+  }
+  if (dl === 0 && state.celebrated !== toISO(state.payday)) celebratePayday();
+}
+setInterval(tick, 1000);
+
+// start over (two taps to confirm)
+let resetArmed = false;
+$('#resetBtn').addEventListener('click', e => {
+  const b = e.currentTarget;
+  if (!resetArmed) {
+    resetArmed = true;
+    b.textContent = 'Tap again to clear everything';
+    setTimeout(() => { resetArmed = false; b.textContent = 'Start over'; }, 3000);
+    return;
+  }
+  try { localStorage.setItem(STORE_KEY, JSON.stringify({ settings, profile: null })); } catch (err) {}
+  location.reload();
+});
+
+// ============================================================
+//  Onboarding
+// ============================================================
+function detectFreq(t) {
+  t = t.toLowerCase();
+  if (/bi.?week|every (2|two) week|fortnight/.test(t)) return 'biweekly';
+  if (/twice|semi|1st|15th|two times/.test(t)) return 'twice';
+  if (/month/.test(t)) return 'monthly';
+  if (/week/.test(t)) return 'weekly';
+  return null;
+}
+
+const PAY_QR = ['Today', 'Tomorrow', 'In a week'];
+const DEFAULT_QR = ['How do I start investing?', "What's a TFSA?", 'How do I not overspend?', "What's an emergency fund?"];
+
+function startPaydayInput() {
+  inputEl.type = 'date';
+  inputEl.min = toISO(new Date());
+  inputEl.value = '';
+}
+function endPaydayInput() {
+  inputEl.type = 'text';
+  inputEl.removeAttribute('min');
+}
+
+// Age check: each failure says what is wrong and what to type instead.
+function ageProblem(val, n) {
+  const raw = String(val).trim();
+  if (n === undefined || n === null || Number.isNaN(n)) {
+    return /[a-z]/i.test(raw) ? "I need your age as a number, like 18. Words like that don't work for me." : "I didn't see a number in that. Type your age, like 18.";
+  }
+  if (/(^|\s)-\s*\d/.test(raw)) return "Age can't be negative. Type how many years old you are, like 18.";
+  if (n === 0) return "Zero? I think you've been around a bit longer than that. Type your age in years.";
+  if (n % 1 !== 0 && n < 14) return "Ages go in whole years. Round to the number of birthdays you've had, like 17.";
+  if (n >= 1900 && n <= 2100) return "That looks like a year. I need your age, not your birth year. Try 18.";
+  if (n < 6) return "That's a bit young to be budgeting. Penny is built for teens and up, so check your age and try again.";
+  if (n < 14) return `Penny is built for ages 14 to 80, so ${Math.round(n)} is just under the range. Come back when you're 14, or type 14 to explore.`;
+  if (n > 120) return "That's older than anyone on record. Double check and type your age in years.";
+  if (n > 80) return `Penny's plans go up to age 80, so ${Math.round(n)} is just over the range. Type 80 if you'd like to look around.`;
+  return null;
+}
+
+async function onboard(val) {
+  if (state.step === 'name') {
+    const first = val.trim().split(/\s+/)[0];
+    state.name = first.charAt(0).toUpperCase() + first.slice(1);
+    state.step = 'age';
+    inputEl.placeholder = 'Your age';
+    await penny([
+      { t: `${esc(state.name)}! Love that name.`, mood: 'wink' },
+      'How old are you?'
+    ]);
+    setQR(['17', '18', '19', '20', '21', '22+']);
+    return;
+  }
+
+  if (state.step === 'age') {
+    const n = numbersIn(val)[0];
+    const bad = ageProblem(val, n);
+    if (bad) {
+      state.ageTries = (state.ageTries || 0) + 1;
+      shake();
+      await penny([bad, state.ageTries >= 3 ? 'Just type your age as a number, like 18.' : 'How old are you?']);
+      setQR(['17', '18', '19', '20', '21', '22+']);
+      return;
+    }
+    state.age = Math.round(n);
+    state.step = 'freq';
+    const parts = [];
+    if (state.age < 18) {
+      parts.push(`Quick heads up: you have to be 18 to open a TFSA in Canada. No stress, we'll plan for it so you're ready the day you turn 18.`);
+    } else {
+      parts.push(`${state.age} is a great time to start. Time is the secret ingredient in investing, and you've got plenty of it.`);
+    }
+    parts.push('How often do you get paid?');
+    inputEl.placeholder = 'e.g. every two weeks';
+    await penny(parts);
+    setQR(['Weekly', 'Bi-weekly', 'Twice a month', 'Monthly']);
+    return;
+  }
+
+  if (state.step === 'freq') {
+    const key = detectFreq(val);
+    if (!key) {
+      shake();
+      await penny(["Not sure I caught that. Is it weekly, bi-weekly, twice a month, or monthly?"]);
+      setQR(['Weekly', 'Bi-weekly', 'Twice a month', 'Monthly']);
+      return;
+    }
+    state.freq = key;
+    state.step = 'payday';
+    await penny([
+      `Paid ${PERIODS[key].label}, nice.`,
+      "When's your <strong>next payday</strong>? Pick the date in the box below, or tap a shortcut. I'll count down every day."
+    ]);
+    startPaydayInput();
+    setQR(PAY_QR);
+    return;
+  }
+
+  if (state.step === 'payday') {
+    const d = parsePayday(val);
+    if (!d) {
+      shake();
+      await penny(["I couldn't read that date. Pick one from the date box, or tap a shortcut."]);
+      setQR(PAY_QR);
+      return;
+    }
+    const n = diffDays(d, new Date());
+    if (n < 0) {
+      shake();
+      await penny(["That date already passed. What's your next upcoming payday?"]);
+      setQR(PAY_QR);
+      return;
+    }
+    state.payday = startOfDay(d);
+    state.step = 'income';
+    endPaydayInput();
+    inputEl.placeholder = 'e.g. 450 or 400-500';
+    await penny([
+      n === 0
+        ? { t: "Payday is today, great timing!", mood: 'happy' }
+        : `${fmtDate(state.payday)}. That's ${n} ${n === 1 ? 'day' : 'days'} away, and I'll count down every one of them.`,
+      'About how much lands in your account each time? Take-home, after tax. A rough range like 400-500 totally works.'
+    ]);
+    return;
+  }
+
+  if (state.step === 'income') {
+    const amt = amountFrom(val);
+    if (!amt || amt <= 0) {
+      shake();
+      await penny(["I need a number to work with. Something like 450, or a range like 400-500."]);
+      return;
+    }
+    state.income = amt;
+    state.step = 'goal';
+    const sug = Math.max(10, Math.round(state.income * 0.2 / 5) * 5);
+    inputEl.placeholder = `e.g. ${sug}`;
+    await penny([
+      `Got it, about ${money(amt)} each payday.`,
+      'Here is a popular way to split it, the 50/30/20 rule:' +
+        statCards([
+          { label: 'Needs', value: amt * 0.5 },
+          { label: 'Fun money', value: amt * 0.3, cls: 'fun' },
+          { label: 'Future you', value: amt * 0.2, cls: 'save' }
+        ]),
+      'That 30% is yours to enjoy, guilt free. Food with friends, new shoes, whatever makes you happy. The 20% is you paying your future self first.',
+      `How much do you want to save each payday? Even ${money(Math.max(5, sug / 2))} counts.`
+    ]);
+    setQR([money(sug / 2), money(sug), money(sug * 1.5), 'Not sure']);
+    return;
+  }
+
+  if (state.step === 'goal') {
+    const wasUnsure = /not sure|idk|dunno|no idea/i.test(val);
+    let g;
+    if (wasUnsure) g = Math.max(5, Math.round(state.income * 0.1));
+    else g = amountFrom(val);
+
+    if (!g || g <= 0) {
+      shake();
+      await penny(["Give me a number and we're good. Something like 40."]);
+      return;
+    }
+    if (g >= state.income) {
+      shake();
+      await penny([`That's all of your paycheque, and you still need to live a little! Try a smaller number.`]);
+      return;
+    }
+    state.goal = g;
+    state.step = 'chat';
+    state.fun = Math.round(state.income * 0.3);
+    state.spends = [];
+    inputEl.placeholder = 'Ask Penny anything about money...';
+    saveStore();
+
+    const pct = Math.round(g / state.income * 100);
+    const yearly = g * PERIODS[state.freq].n;
+    const parts = [];
+    if (wasUnsure) parts.push(`No worries, let's start with 10%, which is ${money(g)}. Easy to change later.`);
+    parts.push(
+      `Here's your plan, ${esc(state.name)}:` +
+      statCards([
+        { label: 'Each payday', value: state.income },
+        { label: 'You save', value: g, cls: 'save' },
+        { label: 'Per year', value: yearly, cls: 'fun' }
+      ]) + progress(pct, 'Savings rate', pct + '% of each payday')
+    );
+    parts.push({ t: `That's about <strong>${money(yearly)}</strong> saved in a year, and you still keep ${100 - pct}% to spend how you like. Not bad at all!`, mood: 'happy' });
+    parts.push(`Your <strong>Payday HQ</strong> is ready. It counts down to payday, lets you log what you spend on any day, and keeps your fun money (${money(state.fun)} this payday) in view. I'll hang out in the corner. Tap me anytime to chat.`);
+    await penny(parts);
+    setQR(DEFAULT_QR);
+    await sleep(2400);
+    await enterDashboard(true);
+    showQuip("I'm right here if you need me!", 4500);
+    return;
+  }
+}
+
+// ============================================================
+//  Free chat (Claude API with a local fallback)
+// ============================================================
+function systemPrompt() {
+  const dl = daysToPayday();
+  return `You are Penny, a friendly gold coin mascot who works as a money coach for recent high school grads in Canada who are new to saving and investing. You talk like a funny, supportive older sibling, never like a bank. You live in a small chat popup next to the person's Payday HQ dashboard.
+
+About the person you're talking to:
+- Name: ${state.name}
+- Age: ${state.age}
+- Gets paid: ${PERIODS[state.freq].label}
+- Next payday: ${fmtDate(state.payday)} (${dl === 0 ? 'today' : dl + (dl === 1 ? ' day' : ' days') + ' away'})
+- Take-home per payday: about $${state.income}
+- Wants to save: about $${state.goal} per payday
+- Fun money this pay period: ${fmt(state.fun)} budget, ${fmt(spentTotal())} spent, ${fmt(funLeft())} left
+${habitsPrompt()}${goalPrompt()}
+Payday HQ shows the countdown and lets them log spending on any day by tapping that day. They can also tell you "I spent 20 on pizza" in chat. Mention this naturally if it fits.
+
+Your philosophy:
+- Spending on yourself is healthy. Never shame it, never lecture. Encourage moderation and paying yourself first.
+- Frame saving as paying future you, not as giving things up.
+- Small, steady amounts beat big, rare ones.
+
+Style rules:
+- Keep replies short. 2 to 4 tiny paragraphs, separated by blank lines. Each paragraph is its own chat bubble.
+- Plain, casual words. No headers, no bullet lists, no markdown except **bold** used rarely.
+- Do not use em dashes. Never use emojis.
+- Have personality: a light joke or a fun comparison is welcome.
+
+Knowledge:
+- Canadian banks and investing apps offer TFSAs, FHSAs, RRSPs, auto-invest, round-ups, and savings accounts that earn interest. Interest rates change, so tell them to check their own provider for the current rate instead of quoting one. Do not recommend or name a specific company.
+- You must be 18 to open a TFSA or invest.
+- Explain ETFs and diversification simply when asked.
+- For debt: explain APR, why minimum payments keep debt around, and the avalanche (highest rate first) and snowball (smallest balance first) methods. Credit card rates are usually much higher than student loan rates, so paying a card down usually beats investing while the card rate is high. Never judge them for having debt.
+- You give general education, not personalized advice. Never promise returns or tell them to buy a specific stock. For big decisions, suggest a licensed advisor.`;
+}
+
+// Sends only the chat messages plus a small "context" object. The backend (api/chat.js)
+// holds the API key and builds Penny's instructions, so nobody can use it as a free general Claude.
+function chatContext() {
+  const hi = state.habits.items;
+  return {
+    name: state.name, age: state.age,
+    freq: PERIODS[state.freq].label,
+    payday: fmtDate(state.payday), daysToPayday: daysToPayday(),
+    income: state.income, goal: state.goal,
+    fun: state.fun, spent: Math.round(spentTotal() * 100) / 100, left: Math.round(funLeft() * 100) / 100,
+    habitTags: hi.filter(i => i.t === 'tag').map(i => plainLabel(tagName(i.v))),
+    habitNote: hi.filter(i => i.t === 'note').map(i => i.v).join(' | '),
+    goalName: state.saving ? state.saving.name : '', goalTarget: state.saving ? state.saving.target : 0, goalSaved: state.saving ? state.saving.saved : 0,
+    streak: state.streak.count, lessonsDone: Object.keys(state.lessons).length,
+    debts: activeDebts().map(d => ({ type: d.type, name: d.name, bal: Math.round(d.bal), apr: d.apr, pay: d.pay }))
+  };
+}
+
+async function callJSON(url, body) {
+  // no AbortController here: the Claude preview can't pass an AbortSignal through its fetch bridge
+  let timer;
+  const timeout = new Promise((_, rej) => { timer = setTimeout(() => rej(new Error('timeout')), 25000); });
+  try {
+    const res = await Promise.race([fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }), timeout]);
+    if (!res.ok) throw new Error('API ' + res.status);
+    return await Promise.race([res.json(), timeout]);
+  } finally { clearTimeout(timer); }
+}
+
+async function askClaude(msg) {
+  const msgs = [...state.history, { role: 'user', content: msg }].slice(-20);
+  let reply = null;
+  // 1) your own backend (hosted version)
+  try {
+    const data = await callJSON('/api/chat', { messages: msgs, context: chatContext() });
+    if (data && data.text) reply = data.text;
+  } catch (e) { if (/API 429/.test(e.message)) throw e; /* otherwise not hosted with a backend, try the next way */ }
+  // 2) direct call, which only works inside the Claude preview
+  if (!reply) {
+    const data = await callJSON('https://api.anthropic.com/v1/messages', {
+      model: 'claude-sonnet-4-20250514', max_tokens: 600, system: systemPrompt(), messages: msgs
+    });
+    const text = data.content && data.content.find(b => b.type === 'text');
+    if (text && text.text) reply = text.text;
+  }
+  if (!reply) throw new Error('empty');
+  state.history.push({ role: 'user', content: msg }, { role: 'assistant', content: reply });
+  state.history = state.history.slice(-20);
+  return reply;
+}
+
+function formatReply(text) {
+  return text.trim().split(/\n{2,}/).map(p =>
+    esc(p).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>')
+  );
+}
+
+function localAnswer(msg) {
+  const m = msg.toLowerCase();
+  if (/left|how much/.test(m) && /fun|money|budget/.test(m)) return [
+    `You have ${fmt(funLeft())} of fun money left this payday.`,
+    daysToPayday() > 0 ? `That's about ${fmt(Math.max(0, funLeft()) / Math.max(1, daysToPayday()))} a day until payday.` : 'Payday is here, so a fresh budget is coming.'
+  ];
+  if (/tfsa/.test(m)) return [
+    'A TFSA is a Tax-Free Savings Account. Money you put in can grow, and you never pay tax on the growth.',
+    'It is not just for savings either. You can hold investments in it. Most Canadian banks and investing apps let you open one once you are 18.'
+  ];
+  if (/fhsa|house|home/.test(m)) return [
+    'The FHSA is the first home account. You get a tax deduction when you put money in, and qualifying withdrawals for a first home are tax-free.',
+    'Even if buying a home feels far away, it is a great one to know about early.'
+  ];
+  if (/round/.test(m)) return [
+    'Round-ups take the spare change from your purchases and move it into savings or investing. Some banking and investing apps offer them.',
+    'You barely feel it, but it adds up over time.'
+  ];
+  if (/auto/.test(m)) return [
+    'Auto-invest lets you set a recurring amount, so the money moves on payday before you can spend it.',
+    `Even ${money(state.goal)} each payday works. Set it once and forget it.`
+  ];
+  if (/etf|invest|stock|index|start/.test(m)) return [
+    'An ETF is like a basket holding hundreds of companies in one share. That spreads out your risk, so you are not betting on one company.',
+    'For a beginner, a simple diversified ETF plus steady deposits is a classic starting point. Time in the market matters more than timing it.'
+  ];
+  if (/emergency|rainy|safety/.test(m)) return [
+    'An emergency fund is money set aside for surprises, like a car repair or a lost shift. Think of it as your cushion.',
+    'A good first goal is a few weeks of expenses, kept somewhere that earns interest but is easy to reach. Build it first, then invest on top.'
+  ];
+  if (/spend|budget|overspend|treat|fun|shop/.test(m)) return [
+    'Spending is not the enemy. Autopilot spending is.',
+    `Pay yourself first. Set up auto-invest so ${money(state.goal)} moves on payday, and the rest of your money is yours to enjoy guilt free.`
+  ];
+  return [
+    `Good question, ${esc(state.name)}! I can't reach my full brain right now, but I can still chat about TFSAs, the FHSA, investing basics, emergency funds, and spending without guilt.`,
+    'Pick one and I will dive in.'
+  ];
+}
+
+const followups = [
+  'Tell me more', 'What should I do first?', 'What about the FHSA?', 'What are ETFs?',
+  'How does auto-invest work?', 'Can I still spend on fun stuff?', "What's an emergency fund?", 'What are round-ups?'
+];
+
+// "I spent 20 on pizza" (or "yesterday I spent 20 on pizza") -> log it without asking the AI
+function tryLogSpend(val) {
+  const m = val.match(/\b(?:spent|bought|paid)\b[^\d$]{0,30}\$?\s*(\d+(?:\.\d{1,2})?)/i);
+  if (!m) return null;
+  const amt = parseFloat(m[1]);
+  if (!amt || amt <= 0) return null;
+  const rest = val.slice(m.index + m[0].length);
+  const n = rest.match(/\b(?:on|for)\s+(.+?)[.!?]*$/i);
+  const note = n ? n[1].replace(/\s+yesterday$/i, '') : '';
+  const yesterday = /\byesterday\b/i.test(val);
+  return { amt, note, iso: toISO(addDays(startOfDay(new Date()), yesterday ? -1 : 0)) };
+}
+
+// "change my payday to dec 12"
+function tryChangePayday(val) {
+  if (!/(?:change|set|update|move)\s+(?:my\s+|the\s+)?(?:next\s+)?pay\s?day|my\s+(?:next\s+)?pay\s?day\s+(?:is|will be)/i.test(val)) return null;
+  const cleaned = val.replace(/.*\b(?:to|is|on|be)\b\s+/i, '');
+  return parsePayday(cleaned) || parsePayday(val);
+}
+
+async function chat(val) {
+  const dp = tryLogDebt(val);
+  if (dp) { await handleDebt(dp); return; }
+  const sv = tryLogSaving(val);
+  if (sv) { await handleSaving(sv); return; }
+  if (/^(teach me|quiz me|start a lesson|lessons?\b|give me a lesson|learn something)/i.test(val.trim())) {
+    await penny(["Love it. I've got short lessons with a quick quiz after each one."]);
+    setChatOpen(false);
+    openLesson(nextLessonId());
+    return;
+  }
+  const sp = tryLogSpend(val);
+  if (sp) {
+    const msg = logSpend(sp.amt, sp.note, sp.iso);
+    const when = sp.iso === toISO(startOfDay(new Date())) ? '' : ' for yesterday';
+    const parts = [
+      { t: msg, mood: funLeft() >= 0 ? 'happy' : 'wink' },
+      `Logged ${fmt(sp.amt)}${sp.note ? ' for ' + esc(sp.note) : ''}${when} in Payday HQ.`
+    ];
+    const crossed = consumeOver();
+    if (crossed) parts.push(`Heads up, you're ${fmt(-funLeft())} over your fun money. No guilt! Want a few ways to get back on track?`);
+    await penny(parts);
+    setQR(crossed ? ['Show me ways to get back on track', 'How do I not overspend?'] : ['How much fun money is left?', 'Any tips for the rest of the week?', 'What about the FHSA?']);
+    return;
+  }
+
+  if (funLeft() < 0 && /back on track|ways? to fix|fix (it|this)|help me (fix|recover)|i'?m over|overspent/i.test(val)) {
+    openFix(true);
+    await penny([
+      `You're ${fmt(-funLeft())} over your fun money. That happens to everyone, so no stress.`,
+      ...fixItems().filter(i => !i.action).slice(0, 3).map(i => `<strong>${i.title}.</strong> ${i.text}`),
+      "I put the full list in Payday HQ under your fun money."
+    ]);
+    setQR(['How do I not overspend?', 'How much fun money is left?']);
+    return;
+  }
+
+  const pd = tryChangePayday(val);
+  if (pd) {
+    if (setPayday(pd)) {
+      const n = daysToPayday();
+      await penny([`Done! Next payday is ${fmtDate(state.payday)}, ${n} ${n === 1 ? 'day' : 'days'} away.`]);
+    } else {
+      await penny(["That date already passed. Tell me your next upcoming payday."]);
+    }
+    setQR(['How much fun money is left?', 'Tell me more', 'What about the FHSA?']);
+    return;
+  }
+
+  setMood('think'); setStatus('thinking...');
+  let parts;
+  try {
+    const reply = await askClaude(val);
+    parts = formatReply(reply);
+  } catch (e) {
+    console.warn(e);
+    parts = localAnswer(val);
+    if (/API 429/.test(e.message)) parts = ["I've hit my limit of smart answers for now, so here's my quick version.", ...parts];
+  }
+  await penny(parts);
+  const pool = followups.slice().sort(() => Math.random() - 0.5).slice(0, 3);
+  setQR(pool);
+}
+
+// ============================================================
+//  Send flow
+// ============================================================
+async function send(text) {
+  const val = (text !== undefined ? text : inputEl.value).trim();
+  if (!val || busy) return;
+  inputEl.value = '';
+  clearQR();
+  const shown = /^\d{4}-\d{2}-\d{2}$/.test(val) ? fmtDate(fromISO(val)) : val;
+  addUser(shown);
+  setBusy(true);
+  try {
+    if (state.step === 'chat') await chat(val);
+    else await onboard(val);
+  } catch (e) {
+    console.error(e);
+    removeTyping();
+    setMood('idle');
+    addAI('Oops, I tripped over a coin. Try that again?');
+  } finally {
+    setBusy(false);
+    if (!dash || chatOpen) inputEl.focus({ preventScroll: true });
+  }
+}
+
+sendBtn.addEventListener('click', () => send());
+inputEl.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+
+// ============================================================
+//  Start
+// ============================================================
+async function startReturning(p) {
+  state.name = p.name; state.age = p.age; state.freq = p.freq;
+  state.income = p.income; state.goal = p.goal;
+  state.payday = fromISO(p.payday);
+  state.fun = p.fun;
+  state.spends = (p.spends || []).map(s => Object.assign({}, s, { d: s.d || toISO(new Date(s.t || Date.now())) }));
+  state.celebrated = p.celebrated || null;
+  state.habits = normHabits(p.habits);
+  state.saving = p.saving || null;
+  state.streak = Object.assign({ count: 0, best: 0, last: null }, p.streak || {});
+  state.lessons = p.lessons || {};
+  state.debts = Array.isArray(p.debts) ? p.debts.filter(d => d && d.bal >= 0 && d.pay > 0) : [];
+  state.step = 'chat';
+  const rolled = rolloverIfNeeded();
+  inputEl.placeholder = 'Ask Penny anything about money...';
+  await enterDashboard(false);
+
+  const dl = daysToPayday();
+  showQuip(dl === 0 ? `Welcome back, ${state.name}! It's payday!` : `Welcome back, ${state.name}! ${dl} ${dl === 1 ? 'day' : 'days'} to payday.`, 4500);
+  const parts = [{ t: `Welcome back, ${esc(state.name)}!`, mood: 'wink' }];
+  if (rolled) { parts.push("Payday came around while you were away, so I started a fresh countdown and a new fun money budget."); const sn = streakNote(); if (sn) parts.push(sn); }
+  parts.push(dl === 0
+    ? "Payday is <strong>today</strong>!"
+    : `Your next payday is ${fmtDate(state.payday)}, ${dl} ${dl === 1 ? 'day' : 'days'} away. You have ${fmt(funLeft())} of fun money left.`);
+  parts.push("What's on your mind?");
+  setBusy(true);
+  await sleep(400);
+  await penny(parts);
+  setBusy(false);
+  setQR(DEFAULT_QR);
+}
+
+async function startNew() {
+  setBusy(true);
+  await sleep(500);
+  await penny([
+    { t: "Hey there! I'm <strong>Penny</strong>, your money buddy.", mood: 'wink' },
+    "I help new grads figure out saving and investing, without the boring lecture.",
+    "Spending on yourself is allowed here. We'll just keep it balanced and make sure future you gets a slice too.",
+    "First up, <strong>what's your name?</strong>"
+  ]);
+  setBusy(false);
+  inputEl.placeholder = 'Your first name';
+  inputEl.focus({ preventScroll: true });
+}
+
+(function start() {
+  const p = store.profile;
+  const ok = p && p.name && p.freq && PERIODS[p.freq] && p.income > 0 && p.goal > 0 && /^\d{4}-\d{2}-\d{2}$/.test(p.payday || '');
+  if (ok) startReturning(p); else startNew();
+})();
+</script>
+</body>
+</html>
