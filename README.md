@@ -4,7 +4,8 @@ Penny is a friendly gold coin who helps high school grads in Canada start saving
 
 **Live demo:** https://penny-coach.netlify.app
 
-<!-- Add a screenshot here: drag an image into this file on GitHub and it will paste the link for you -->
+<img width="1882" height="865" alt="image" src="https://github.com/user-attachments/assets/fcabf055-7a53-4659-a5e5-94c92711edf5" />
+
 
 ## What it does
 
