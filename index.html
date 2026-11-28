@@ -836,7 +836,7 @@
   .reset { color: var(--muted); }
 
   /* ---------- Penny dock (bubble + chat popup) ---------- */
-  .dock { position: fixed; right: 18px; bottom: 18px; z-index: 60; }
+  .dock { position: fixed; right: 18px; bottom: 74px; z-index: 60; }   /* sits above the host's corner badge */
   .dock[hidden] { display: none; }
   .launcher {
     position: relative;
@@ -893,7 +893,7 @@
 
   body.dash .chat-col {
     position: fixed;
-    right: 18px; bottom: 106px;
+    right: 18px; bottom: 162px;
     width: min(400px, calc(100vw - 24px));
     z-index: 55;
     background: var(--paper);
@@ -974,8 +974,8 @@
     .hero .quip { left: 70px; }
     .chat { box-shadow: 5px 5px 0 var(--ink); height: 72vh; }
     .card { box-shadow: 4px 4px 0 var(--ink); }
-    body.dash .chat-col { right: 12px; bottom: 100px; width: calc(100vw - 24px); }
-    .dock { right: 12px; bottom: 12px; }
+    body.dash .chat-col { right: 12px; bottom: 156px; width: calc(100vw - 24px); }
+    .dock { right: 12px; bottom: 68px; }
   }
 
 
@@ -1215,8 +1215,8 @@
   }
   @media (max-width: 700px) {
     body { padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); padding-top: calc(20px + env(safe-area-inset-top)); padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
-    .dock { right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); }
-    body.dash .chat-col { right: max(12px, env(safe-area-inset-right)); left: max(12px, env(safe-area-inset-left)); width: auto; bottom: calc(100px + env(safe-area-inset-bottom)); }
+    .dock { right: max(12px, env(safe-area-inset-right)); bottom: calc(68px + env(safe-area-inset-bottom)); }
+    body.dash .chat-col { right: max(12px, env(safe-area-inset-right)); left: max(12px, env(safe-area-inset-left)); width: auto; bottom: calc(156px + env(safe-area-inset-bottom)); }
     body.dash .chat { height: min(70vh, 520px); min-height: 280px; }
     .modal { padding: 10px; }
     .modal-card { padding: 16px; }
