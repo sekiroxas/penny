@@ -61,4 +61,3 @@ Anthropic spend limit still protect you, but this closes the gap.
 - Spending logs save in each person's own browser.
 - If the key ever leaks, delete it in the Anthropic console and make a new one.
 - The `api/chat.js` file also works on Vercel if you ever switch.
-
