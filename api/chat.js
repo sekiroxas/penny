@@ -150,7 +150,14 @@ module.exports = async function handler(req, res) {
     const data = await upstream.json();
     const block = data.content && data.content.find(b => b.type === 'text');
     if (!block || !block.text) return res.status(502).json({ error: 'Empty reply' });
-    return res.status(200).json({ text: block.text });
+    let text = block.text.trim();
+    // Anything other than a normal finish shows up in your Netlify function logs.
+    if (data.stop_reason && data.stop_reason !== 'end_turn') console.warn('Odd stop_reason:', data.stop_reason, JSON.stringify(text.slice(0, 120)));
+    if (data.stop_reason === 'max_tokens') { const i = Math.max(text.lastIndexOf('. '), text.lastIndexOf('! '), text.lastIndexOf('? '), text.lastIndexOf('\n\n')); if (i > 40) text = text.slice(0, i + 1).trim(); }
+    // a reply that is cut off mid-sentence is worse than Penny's built-in answer, so refuse it
+    if (data.stop_reason && data.stop_reason !== 'end_turn' && data.stop_reason !== 'max_tokens') return res.status(502).json({ error: 'Incomplete reply' });
+    if (text.length < 25 && !/[.!?]["')]?$/.test(text)) return res.status(502).json({ error: 'Incomplete reply' });
+    return res.status(200).json({ text });
   } catch (e) {
     console.error(e);
     return res.status(502).json({ error: 'Penny is having trouble right now' });
